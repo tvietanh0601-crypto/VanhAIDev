@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vanh AI · Admin</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,Segoe UI,sans-serif;background:#050c17;color:#e8f5ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 0%,#103d5b 0,transparent 55%),#050c17}
+.panel{width:min(100%,480px);padding:26px;border:1px solid #1b5875;border-radius:20px;background:#091729ed;box-shadow:0 20px 70px #0008}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:22px}.icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,#5364ff,#00c5df);font-size:22px}
+h1{font-size:20px;margin:0}.sub{font-size:12px;color:#8da9c1;margin-top:4px}
+label{display:block;font-size:12px;color:#a8c4da;margin:18px 0 7px}
+input{width:100%;padding:13px 14px;border:1px solid #24516c;border-radius:11px;background:#06101e;color:white;font-size:16px;outline:none}
+input:focus{border-color:#27bde3;box-shadow:0 0 0 3px #1aa9d522}
+.actions{display:flex;gap:9px;margin-top:12px}button{flex:1;padding:12px;border:0;border-radius:10px;font-weight:800;cursor:pointer}
+.grant{background:linear-gradient(120deg,#ffe07a,#f4ad24);color:#513700}.revoke{background:#23394c;color:#d6e7f5}
+.note{margin-top:16px;padding:12px;border-radius:10px;background:#0d2236;color:#9ab5ca;font-size:11px;line-height:1.6}
+#status{margin-top:14px;font-size:12px;line-height:1.5;white-space:pre-wrap}
+#who{margin-top:12px;padding:12px;border:1px solid #28455d;border-radius:10px;display:none}
+.admin{display:inline-block;padding:3px 7px;border-radius:6px;background:linear-gradient(135deg,#ffdf72,#f5a900);color:#4a3000;font-size:10px;font-weight:900}
+.small{font-size:11px;color:#8da9c1}
+</style>
+</head>
+<body>
+<main class="panel">
+  <div class="logo"><div class="icon">✦</div><div><h1>Vanh AI Admin</h1><div class="sub">Quản lý huy hiệu quản trị viên</div></div></div>
+  <div class="small" id="account">Đang kiểm tra phiên đăng nhập…</div>
+  <label for="publicId">ID người dùng</label>
+  <input id="publicId" maxlength="6" placeholder="#92629" autocomplete="off">
+  <div class="actions">
+    <button class="grant" id="grantBtn">＋ Cấp ADMIN</button>
+    <button class="revoke" id="revokeBtn">Gỡ ADMIN</button>
+  </div>
+  <div id="who"></div>
+  <div class="note">Chỉ tài khoản đã được cấp quyền quản trị trong cơ sở dữ liệu mới sử dụng được trang này. ID người dùng là mã cố định, không thay đổi khi cập nhật giao diện hoặc mã nguồn.</div>
+  <div id="status" role="status"></div>
+</main>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const SUPABASE_URL = "https://junppocxfixbhucjmdvg.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_P6upIRZoUWTWnwU12KPv6Q_B8OSH2Yp";
+const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const $ = id => document.getElementById(id);
+let currentUser = null;
+
+async function init() {
+  const {data:{session},error} = await db.auth.getSession();
+  if(error || !session?.user) {
+    $("account").textContent = "Chưa đăng nhập. Hãy đăng nhập Vanh AI trước rồi mở lại trang này.";
+    $("status").textContent = "Không có phiên đăng nhập Supabase.";
+    $("grantBtn").disabled = $("revokeBtn").disabled = true;
+    return;
+  }
+  currentUser = session.user;
+  $("account").textContent = "Đang đăng nhập: " + (currentUser.email || currentUser.id);
+  const {data,error:adminError} = await db.from("vanh_admins").select("user_id").eq("user_id",currentUser.id).maybeSingle();
+  if(adminError || !data) {
+    $("status").textContent = "Tài khoản này chưa có quyền ADMIN. Hãy cấp quyền khởi tạo bằng câu SQL trong file setup.";
+    $("grantBtn").disabled = $("revokeBtn").disabled = true;
+    return;
+  }
+  $("status").textContent = "Xác thực ADMIN thành công.";
+}
+async function setAdmin(makeAdmin) {
+  const id = $("publicId").value.trim().toUpperCase();
+  if(!/^#[0-9]{5}$/.test(id)) {
+    $("status").textContent = "Nhập ID đúng định dạng, ví dụ #92629.";
+    return;
+  }
+  $("grantBtn").disabled = $("revokeBtn").disabled = true;
+  $("status").textContent = "Đang cập nhật…";
+  try {
+    const {data,error} = await db.rpc("vanh_set_admin_by_public_id",{p_public_id:id,p_make_admin:makeAdmin});
+    if(error) throw error;
+    $("status").textContent = makeAdmin ? `Đã cấp huy hiệu ADMIN cho ${id}.` : `Đã gỡ huy hiệu ADMIN của ${id}.`;
+    $("who").style.display = "block";
+    $("who").innerHTML = `${id} ${makeAdmin?'<span class="admin">★ ADMIN</span>':'<span class="small">ADMIN đã gỡ</span>'}`;
+  } catch(error) {
+    $("status").textContent = error.message || "Không cập nhật được quyền.";
+  } finally {
+    $("grantBtn").disabled = $("revokeBtn").disabled = false;
+  }
+}
+$("grantBtn").addEventListener("click",()=>setAdmin(true));
+$("revokeBtn").addEventListener("click",()=>setAdmin(false));
+$("publicId").addEventListener("input",e=>{
+  const v=e.target.value.replace(/[^#0-9]/g,"").replace(/^([^#])/, "#$1").slice(0,6);
+  e.target.value=v;
+});
+init();
+</script>
+</body>
+</html>

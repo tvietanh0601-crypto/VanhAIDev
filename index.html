@@ -1114,6 +1114,12 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
 .social-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#6259e8,#00b8d5);color:white;font-weight:800;font-size:13px}
 .social-avatar img{width:100%;height:100%;object-fit:cover}
 .social-avatar.large{width:38px;height:38px;flex-basis:38px}
+
+.vanh-id-tag{display:inline-flex;align-items:center;gap:4px;margin-left:5px;color:#91a9c4;font-size:9px;font-weight:700;letter-spacing:.2px}
+.vanh-admin-badge{display:inline-flex;align-items:center;gap:3px;margin-left:5px;padding:2px 6px;border-radius:6px;background:linear-gradient(135deg,#ffdf72,#f5a900);color:#4a3000;font-size:8px;font-weight:900;letter-spacing:.45px;vertical-align:middle;box-shadow:0 0 10px #ffc53d33}
+.social-msg-meta{display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin-top:5px;font-size:9px;color:#8296ac}
+.msg-account-meta{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:9px;color:#8296ac}
+
 .social-user-meta{min-width:0;flex:1}.social-user-meta strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}.social-user-meta small{display:block;color:#74869e;font-size:9px;margin-top:3px}
 .social-action{border:1px solid #17617b;background:#0b2d42;color:#7deaff;border-radius:8px;padding:6px 8px;font-size:10px;cursor:pointer;white-space:nowrap}
 .social-action.accept{color:#75f0bb;border-color:#1c765b;background:#0d302b}.social-action.reject{color:#ff9aa9;border-color:#70404c;background:#2b1722}
@@ -1808,6 +1814,14 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
         // ================= VANH AI CONNECT =================
         let socialUser = null, socialActiveFriend = null, socialRealtime = null, socialRefreshBusy = false;
         let socialCurrentTab = 'contacts';
+        let socialCurrentProfile = null;
+        let socialAdminIds = new Set();
+        let socialProfileCache = new Map();
+        const publicIdMarkup = profile => profile?.public_id
+            ? `<span class="vanh-id-tag">${socialEsc(profile.public_id)}</span>` : '';
+        const adminBadgeMarkup = profile => profile?.is_admin
+            ? '<span class="vanh-admin-badge">★ ADMIN</span>' : '';
+        const accountMetaMarkup = profile => `<div class="social-msg-meta">${publicIdMarkup(profile)}${adminBadgeMarkup(profile)}</div>`;
         const socialEsc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         const socialName = profile => profile?.display_name || profile?.username || 'Người dùng Vanh AI';
         const socialAvatar = profile => profile?.avatar_url ? `<img src="${socialEsc(profile.avatar_url)}" alt="">` : socialEsc(socialName(profile).slice(0,1).toUpperCase());
@@ -1839,13 +1853,21 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             try {
                 // Khám phá người dùng qua bảng vanh_profiles.
                 // Không phụ thuộc Edge Function list-auth-users hoặc service-role key.
-                const [profilesRes, friendsRes, requestsRes] = await Promise.all([
-                    supabaseClient.from('vanh_profiles').select('id,display_name,avatar_url').order('display_name',{ascending:true}),
+                const [profilesRes, friendsRes, requestsRes, adminsRes] = await Promise.all([
+                    supabaseClient.from('vanh_profiles').select('id,display_name,avatar_url,public_id').order('display_name',{ascending:true}),
                     supabaseClient.from('vanh_friendships').select('user_low,user_high').or(`user_low.eq.${socialUser.id},user_high.eq.${socialUser.id}`),
-                    supabaseClient.from('vanh_friend_requests').select('id,requester_id,addressee_id,status,created_at').eq('addressee_id',socialUser.id).eq('status','pending').order('created_at',{ascending:false})
+                    supabaseClient.from('vanh_friend_requests').select('id,requester_id,addressee_id,status,created_at').eq('addressee_id',socialUser.id).eq('status','pending').order('created_at',{ascending:false}),
+                    supabaseClient.from('vanh_admins').select('user_id')
                 ]);
-                for (const r of [profilesRes,friendsRes,requestsRes]) if (r.error) throw r.error;
-                const profiles = (profilesRes.data || []).filter(u=>u.id!==socialUser.id);
+                for (const r of [profilesRes,friendsRes,requestsRes,adminsRes]) if (r.error) throw r.error;
+                socialAdminIds = new Set((adminsRes.data || []).map(row => row.user_id));
+                const allProfiles = (profilesRes.data || []).map(profile => ({
+                    ...profile,
+                    is_admin: socialAdminIds.has(profile.id)
+                }));
+                socialProfileCache = new Map(allProfiles.map(profile => [profile.id, profile]));
+                socialCurrentProfile = socialProfileCache.get(socialUser.id) || socialCurrentProfile;
+                const profiles = allProfiles.filter(u=>u.id!==socialUser.id);
                 const friendRows = friendsRes.data || [], requests = requestsRes.data || [];
                 const friendIds = friendRows.map(f => f.user_low===socialUser.id ? f.user_high : f.user_low);
                 // Load friend and incoming-request profiles even when outside discovery's first page.
@@ -1853,16 +1875,16 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
                 const byId = new Map(profiles.map(p=>[p.id,p]));
                 const contacts = friendIds.map(id=>byId.get(id)).filter(Boolean);
                 document.getElementById('socialContactsList').innerHTML = contacts.length ? contacts.map(p=>`
-                  <button class="social-user-row" onclick="openSocialChat('${p.id}')"><span class="social-avatar">${socialAvatar(p)}</span><span class="social-user-meta"><strong>${socialEsc(socialName(p))}</strong><small>Bạn bè · Nhắn tin</small></span><span>›</span></button>`).join('') : '<div class="social-empty-list">Danh bạ đang trống.<br>Khám phá người dùng để gửi lời mời kết bạn.</div>';
+                  <button class="social-user-row" onclick="openSocialChat('${p.id}')"><span class="social-avatar">${socialAvatar(p)}</span><span class="social-user-meta"><strong>${socialEsc(socialName(p))}${publicIdMarkup(p)}${adminBadgeMarkup(p)}</strong><small>Bạn bè · Nhắn tin</small></span><span>›</span></button>`).join('') : '<div class="social-empty-list">Danh bạ đang trống.<br>Khám phá người dùng để gửi lời mời kết bạn.</div>';
                 document.getElementById('socialRequestsList').innerHTML = requests.length ? requests.map(r=>{
                     const p=byId.get(r.requester_id)||profiles.find(x=>x.id===r.requester_id);
-                    return `<div class="social-user-row"><span class="social-avatar">${p?socialAvatar(p):'V'}</span><span class="social-user-meta"><strong>${socialEsc(p?socialName(p):'Người dùng Vanh AI')}</strong><small>Muốn kết bạn với bạn</small></span><button class="social-action accept" onclick="answerFriendRequest('${r.id}',true)">✓</button><button class="social-action reject" onclick="answerFriendRequest('${r.id}',false)">✕</button></div>`;
+                    return `<div class="social-user-row"><span class="social-avatar">${p?socialAvatar(p):'V'}</span><span class="social-user-meta"><strong>${socialEsc(p?socialName(p):'Người dùng Vanh AI')}${publicIdMarkup(p)}${adminBadgeMarkup(p)}</strong><small>Muốn kết bạn với bạn</small></span><button class="social-action accept" onclick="answerFriendRequest('${r.id}',true)">✓</button><button class="social-action reject" onclick="answerFriendRequest('${r.id}',false)">✕</button></div>`;
                 }).join('') : '<div class="social-empty-list">Bạn chưa có lời mời kết bạn nào.</div>';
                 const incomingCount = requests.length;
                 document.getElementById('requestCount').textContent = incomingCount;
                 document.getElementById('socialDiscoverList').innerHTML = profiles.length ? profiles.map(p=>{
                     const isFriend=friendIds.includes(p.id);
-                    return `<div class="social-user-row"><span class="social-avatar">${socialAvatar(p)}</span><span class="social-user-meta"><strong>${socialEsc(socialName(p))}</strong><small>${isFriend?'Đã có trong danh bạ':'Người dùng Vanh AI'}</small></span>${isFriend?'<span class="social-action">Bạn bè</span>':`<button class="social-action" onclick="sendFriendRequest('${p.id}',this)">＋ Kết bạn</button>`}</div>`;
+                    return `<div class="social-user-row"><span class="social-avatar">${socialAvatar(p)}</span><span class="social-user-meta"><strong>${socialEsc(socialName(p))}${publicIdMarkup(p)}${adminBadgeMarkup(p)}</strong><small>${isFriend?'Đã có trong danh bạ':'Người dùng Vanh AI'}</small></span>${isFriend?'<span class="social-action">Bạn bè</span>':`<button class="social-action" onclick="sendFriendRequest('${p.id}',this)">＋ Kết bạn</button>`}</div>`;
                 }).join('') : '<div class="social-empty-list">Chưa có người dùng nào khác. Người dùng cần đăng nhập Vanh AI ít nhất một lần để xuất hiện ở đây.</div>';
             } catch (err) {
                 console.error('Vanh AI Connect load error:',err);
@@ -1895,7 +1917,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
         };
         window.openSocialChat = async function(friendId) {
             try {
-                const {data:friend,error}=await supabaseClient.from('vanh_profiles').select('id,display_name,avatar_url').eq('id',friendId).single();
+                const {data:friend,error}=await supabaseClient.from('vanh_profiles').select('id,display_name,avatar_url,public_id').eq('id',friendId).single();
+                friend.is_admin = socialAdminIds.has(friend.id);
                 if(error) throw error;
                 socialActiveFriend=friend;
                 document.getElementById('socialChatName').textContent=socialName(friend);
@@ -1914,18 +1937,28 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
         function socialPairFolder(a,b){return [a,b].sort().join('.');}
         async function socialRenderMessage(m){
             const mine=m.sender_id===socialUser.id, file=socialParseFileBody(m.body);
+            const senderProfile=socialProfileCache.get(m.sender_id) || (mine ? socialCurrentProfile : socialActiveFriend) || {};
+            const meta=accountMetaMarkup(senderProfile);
             const time=new Date(m.created_at).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
-            if(!file)return `<div class="social-msg ${mine?'mine':''}">${socialEsc(m.body)}<time>${time}</time></div>`;
+            if(!file)return `<div class="social-msg ${mine?'mine':''}">${socialEsc(m.body)}${meta}<time>${time}</time></div>`;
             const {data,error}=await supabaseClient.storage.from('vanh-chat-files').createSignedUrl(file.path,3600);
             const url=!error&&data?.signedUrl?data.signedUrl:null;
             let preview=url&&file.type?.startsWith('image/')?`<a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="${socialEsc(file.name)}"></a>`:'';
-            return `<div class="social-file-card ${mine?'mine':''}"><div class="social-file-meta">${preview}<div>📎 ${socialEsc(file.name)}</div><small>${(file.size/1024/1024).toFixed(2)} MB</small><div>${url?`<a href="${url}" target="_blank" rel="noopener" download="${socialEsc(file.name)}">Mở / tải tệp</a>`:'Không tải được tệp'}</div><time>${time}</time></div></div>`;
+            return `<div class="social-file-card ${mine?'mine':''}"><div class="social-file-meta">${preview}<div>📎 ${socialEsc(file.name)}</div><small>${(file.size/1024/1024).toFixed(2)} MB</small>${meta}<div>${url?`<a href="${url}" target="_blank" rel="noopener" download="${socialEsc(file.name)}">Mở / tải tệp</a>`:'Không tải được tệp'}</div><time>${time}</time></div></div>`;
         }
         async function loadSocialMessages() {
             if(!socialUser||!socialActiveFriend)return;
             const other=socialActiveFriend.id;
             const {data,error}=await supabaseClient.from('vanh_direct_messages').select('id,sender_id,receiver_id,body,created_at').or(`and(sender_id.eq.${socialUser.id},receiver_id.eq.${other}),and(sender_id.eq.${other},receiver_id.eq.${socialUser.id})`).order('created_at',{ascending:true}).limit(200);
             if(error) throw error;
+            const {data:senderProfiles,error:profileError}=await supabaseClient.from('vanh_profiles').select('id,display_name,avatar_url,public_id').in('id',[socialUser.id,other]);
+            if(profileError) throw profileError;
+            (senderProfiles||[]).forEach(profile => {
+                profile.is_admin = socialAdminIds.has(profile.id);
+                socialProfileCache.set(profile.id, profile);
+                if(profile.id===socialUser.id) socialCurrentProfile=profile;
+                if(profile.id===other && socialActiveFriend) socialActiveFriend={...socialActiveFriend,...profile};
+            });
             const box=document.getElementById('socialMessages');
             box.innerHTML=(data||[]).length?(await Promise.all(data.map(socialRenderMessage))).join(''):'<div class="social-empty-list">Hãy gửi lời chào đầu tiên!</div>';
             box.scrollTop=box.scrollHeight;
@@ -1969,6 +2002,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             const avatarUrl=meta.avatar_url||meta.picture||meta.photo_url||null;
             const {error:profileError}=await supabaseClient.from('vanh_profiles').upsert({id:user.id,display_name:displayName,avatar_url:avatarUrl,updated_at:new Date().toISOString()},{onConflict:'id'});
             if(profileError) console.warn('Profile sync:',profileError.message);
+            const {data:myProfile,error:myProfileError}=await supabaseClient.from('vanh_profiles').select('id,display_name,avatar_url,public_id').eq('id',user.id).maybeSingle();
+            if(myProfileError) console.warn('Không tải được ID Vanh AI:',myProfileError.message);
+            if(myProfile) socialCurrentProfile={...myProfile,is_admin:socialAdminIds.has(user.id)};
             document.getElementById('socialAccountLabel').textContent=displayName;
             await refreshSocialData();
             if(socialRealtime) await supabaseClient.removeChannel(socialRealtime);
@@ -2144,7 +2180,10 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
                         contentHtml += marked.parse(msg.text);
                     }
                 }
-                chatMsgs.innerHTML += `<div class="msg ${msg.sender}">${contentHtml}</div>`;
+                const savedUserMeta = msg.sender === 'user' && socialCurrentProfile
+                    ? `<div class="msg-account-meta">${publicIdMarkup(socialCurrentProfile)}${adminBadgeMarkup(socialCurrentProfile)}</div>`
+                    : '';
+                chatMsgs.innerHTML += `<div class="msg ${msg.sender}">${contentHtml}${savedUserMeta}</div>`;
             });
 
             chatMsgs.scrollTop = chatMsgs.scrollHeight;
@@ -2472,6 +2511,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             const chatMsgs = document.getElementById('chat-messages');
             chatMsgs.style.display = 'flex';
 
+            const userAccountMeta = socialCurrentProfile
+                ? `<div class="msg-account-meta">${publicIdMarkup(socialCurrentProfile)}${adminBadgeMarkup(socialCurrentProfile)}</div>`
+                : '';
             let userMsgHtml = `<div class="msg user">`;
             if (attachedImg) {
                 userMsgHtml += `<img src="${attachedImg}" class="msg-image">`;
@@ -2481,7 +2523,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
                 userMsgHtml += `<div>${escapeHtml(text)}</div>`;
             }
             if (attachedFileText) userMsgHtml += `<div style="font-size:11px;color:#9fe9d7;margin-top:5px">Đã đính kèm nội dung ${escapeHtml(attachedFileName || 'tệp')}</div>`;
-            userMsgHtml += `</div>`;
+            userMsgHtml += userAccountMeta + `</div>`;
 
             chatMsgs.innerHTML += userMsgHtml;
             inputField.value = '';

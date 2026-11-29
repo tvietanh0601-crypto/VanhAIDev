@@ -3,6 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closetag.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/html-hint.min.js"></script>
     <title>Vanh AI Desktop</title>
 <link rel="icon" type="image/jpeg" href="https://p19-flow-image-sign.ibyteimg.com/tos-mya-i-3rsxbfecgb/rc_gen_image/a58dffa89225417b94c3be8a2df0ab27.jpeg~tplv-0es2k971ck-downsize_wm_1_5_marc_b_3:RGwwMjExTkExRG8xMUFlVERLb0o=.png?rcl=202610251353401A4AEC40C254B1023401&rk3s=8e244e95&rrcfp=755f3169&x-expires=2108267638&x-signature=M8CKDbKCdtDmn5R3wZB5%2F3d3oPI%3D">
     
@@ -49,11 +65,15 @@
             justify-content: center;
             align-items: center;
             z-index: 2000;
-            animation: hideIntroScreen 0.1s ease 3.2s forwards;
+            opacity: 1;
+            visibility: visible;
+            animation: hideIntroScreen 0.45s ease 3.2s forwards;
         }
 
         @keyframes hideIntroScreen {
-            to { display: none; visibility: hidden; opacity: 0; pointer-events: none; }
+            0% { opacity: 1; visibility: visible; }
+            99% { opacity: 0; visibility: visible; pointer-events: none; }
+            100% { opacity: 0; visibility: hidden; pointer-events: none; }
         }
 
         .intro-title {
@@ -194,7 +214,7 @@
         .switch-text span { color: var(--accent); cursor: pointer; font-weight: 500; }
 
         /* --- GIAO DIỆN CHÍNH --- */
-        .app-container { display: flex; width: 100%; height: 100%; }
+        .app-container { display: flex; width: 100%; height: 100%; position:relative; }
 
         sidebar {
             width: 280px;
@@ -626,7 +646,9 @@ sidebar{
 .topbar-actions{display:flex;align-items:center;gap:8px}
 .model-pill{height:32px;display:flex;align-items:center;gap:7px;padding:0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.035);font-size:9px;color:#aeb7ca}
 .model-pill i{width:5px;height:5px;border-radius:50%;background:#52e7a1;box-shadow:0 0 8px #52e7a1}
-.model-pill span{color:#667188}
+.model-pill span{color:#aeb7ca}
+.model-pill select{max-width:105px;border:0;outline:0;background:transparent;color:#aeb7ca;font:inherit;cursor:pointer;appearance:none;-webkit-appearance:none}
+.model-pill select option{background:#101b2c;color:#eaf4ff}
 .topbar-icon{width:32px;height:32px;border:1px solid rgba(255,255,255,.07);border-radius:9px;background:rgba(255,255,255,.03);color:#78849a;cursor:pointer}
 .topbar-icon:hover{color:#fff;background:rgba(255,255,255,.07)}
 
@@ -951,7 +973,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
 .sidebar{animation:panelSlideIn .75s cubic-bezier(.2,.8,.2,1) 2.85s both;}
 .main-chat{animation:panelSlideIn .8s cubic-bezier(.2,.8,.2,1) 2.95s both;}
 @keyframes panelSlideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){body::before,body::after,#intro-screen::before,#intro-screen::after,.app-container,.sidebar,.main-chat{animation:none!important}}
+@media(prefers-reduced-motion:reduce){body::before,body::after,#intro-screen::before,#intro-screen::after,.app-container,.sidebar,.main-chat{animation:none!important}#intro-screen{animation:hideIntroScreen .01s linear .1s forwards!important}}
 
 
 
@@ -1012,6 +1034,169 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
         .history-copy-link{flex:0 0 auto;border:1px solid rgba(0,220,255,.18);background:rgba(0,180,255,.07);color:#75eaff;border-radius:6px;padding:2px 5px;cursor:pointer;opacity:.55}
         .history-copy-link:hover{opacity:1;box-shadow:0 0 12px rgba(0,220,255,.3)}
 
+
+/* ===== VANH AI MATH STUDIO ===== */
+.math-launch{border:1px solid rgba(0,220,255,.25)!important;background:linear-gradient(135deg,rgba(0,170,255,.13),rgba(110,90,255,.15))!important;color:#c9f7ff!important;border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:700;box-shadow:0 0 16px rgba(0,190,255,.1);}
+.math-launch:hover{box-shadow:0 0 22px rgba(0,220,255,.35);transform:translateY(-1px)}
+#mathStudio{position:fixed;inset:0;z-index:10050;display:none;background:rgba(2,8,20,.82);backdrop-filter:blur(18px);padding:clamp(8px,2vw,24px);overflow:auto}
+#mathStudio.open{display:flex;align-items:center;justify-content:center;animation:mathFade .22s ease}
+@keyframes mathFade{from{opacity:0}to{opacity:1}}
+.math-window{width:min(1180px,100%);height:min(850px,96vh);min-height:560px;border:1px solid rgba(0,220,255,.28);border-radius:20px;background:linear-gradient(145deg,#07172b,#0b1224 65%,#101936);box-shadow:0 0 55px rgba(0,180,255,.16),0 25px 90px #000b;display:flex;flex-direction:column;overflow:hidden;color:#eaf7ff}
+.math-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #1b3a54;background:rgba(0,180,255,.06)}
+.math-head strong{font-size:17px;letter-spacing:.3px}.math-head small{display:block;color:#8ba9c4;font-size:11px;margin-top:3px}
+.math-close{border:1px solid #31516c;background:#10243a;color:#dff8ff;border-radius:9px;width:36px;height:36px;font-size:20px;cursor:pointer}
+.math-tabs{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid #1b334c}
+.math-tab{border:1px solid #294761;background:#0d2035;color:#a9c6dc;border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:650}
+.math-tab.active{color:#eaffff;border-color:#00cfff;background:linear-gradient(120deg,#075078,#322d75);box-shadow:0 0 18px #00cfff24}
+.math-pane{display:none;flex:1;min-height:0;overflow:auto;padding:16px}.math-pane.active{display:block}
+.calc-shell{max-width:760px;margin:0 auto;border:1px solid #2b4962;border-radius:17px;padding:16px;background:#09182a;box-shadow:inset 0 0 25px #00101e}
+.calc-display{width:100%;height:76px;border:1px solid #31536e;border-radius:12px;background:#06111f;color:#dffaff;font-size:26px;text-align:right;padding:12px 16px;outline:none;margin-bottom:12px}
+.calc-result{height:26px;text-align:right;color:#59dfff;font-size:14px;margin:-5px 5px 10px}
+.calc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.calc-key{min-height:48px;border:1px solid #263f57;border-radius:10px;background:linear-gradient(145deg,#172b40,#101e31);color:#e2f4ff;font-size:17px;cursor:pointer;transition:.16s}
+.calc-key:hover{border-color:#00cfff;box-shadow:0 0 14px #00cfff38;transform:translateY(-2px)}.calc-key.op{background:#123b56;color:#73eaff}.calc-key.equal{background:linear-gradient(120deg,#087aa6,#5547ba);font-weight:800}.calc-key.wide{grid-column:span 2}
+.board-layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;height:100%;min-height:430px}
+.board-main{display:flex;flex-direction:column;min-width:0;gap:10px}.board-toolbar{display:flex;flex-wrap:wrap;gap:7px}
+.board-tool{border:1px solid #294761;background:#10243a;color:#cbe6f7;border-radius:8px;padding:8px 10px;cursor:pointer;font-size:12px}.board-tool.active{background:#075579;border-color:#00d5ff;color:#fff;box-shadow:0 0 12px #00cfff33}
+#geometryCanvas{width:100%;height:100%;min-height:340px;border:1px solid #31516c;border-radius:12px;background-color:#f9fcff;background-image:linear-gradient(#dce8f1 1px,transparent 1px),linear-gradient(90deg,#dce8f1 1px,transparent 1px);background-size:24px 24px;touch-action:none;cursor:crosshair}
+.board-side{border:1px solid #294761;border-radius:12px;padding:12px;background:#0b1a2b;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.board-side label{font-size:12px;color:#9fc0d7;font-weight:650}.board-side textarea{width:100%;min-height:100px;resize:vertical;border:1px solid #31516c;border-radius:9px;background:#061321;color:#e9f8ff;padding:10px;outline:none;font:13px Inter,sans-serif}
+.board-action{border:1px solid #147da0;border-radius:9px;padding:10px;background:linear-gradient(120deg,#075a7d,#37317b);color:#fff;font-weight:700;cursor:pointer}.board-note{font-size:11px;line-height:1.55;color:#83a4bc}.board-measure{font-size:13px;color:#63e7ff;background:#071321;border:1px solid #1c4960;padding:9px;border-radius:8px;min-height:38px}
+@media(max-width:760px){.math-window{height:96vh;min-height:0}.board-layout{grid-template-columns:1fr;grid-template-rows:minmax(270px,1fr) auto}.board-side{max-height:230px}.calc-grid{gap:5px}.calc-key{min-height:43px;font-size:15px}.math-pane{padding:9px}}
+
+
+
+/* ===== VANH AI CODE PLACE ===== */
+.code-launch{border:1px solid rgba(65,225,180,.28)!important;background:linear-gradient(135deg,rgba(0,190,150,.13),rgba(0,135,210,.16))!important;color:#c9fff0!important;border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:750;white-space:nowrap;box-shadow:0 0 15px rgba(0,220,170,.08)}
+.code-launch:hover{box-shadow:0 0 22px rgba(0,220,170,.28);transform:translateY(-1px)}
+#codePlace{position:fixed;inset:0;z-index:10060;display:none;background:rgba(1,6,15,.9);backdrop-filter:blur(16px);padding:clamp(7px,1.5vw,20px);overflow:auto;color:#e8f4ff}
+#codePlace.open{display:flex;align-items:center;justify-content:center;animation:mathFade .2s ease}
+.code-window{width:min(1250px,100%);height:min(900px,96vh);min-height:540px;display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(0,220,190,.25);border-radius:18px;background:#111820;box-shadow:0 25px 90px #000b,0 0 40px #00d6bb12}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#151e29;border-bottom:1px solid #283746}
+.code-head strong{font-size:15px}.code-head small{display:block;color:#8195a9;font-size:11px;margin-top:3px}
+.code-head-actions{display:flex;align-items:center;gap:8px}.code-close{border:1px solid #34495c;background:#1b2937;color:#eaf6ff;border-radius:8px;width:36px;height:36px;font-size:20px;cursor:pointer}
+.code-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:9px;padding:10px 14px;background:#111a24;border-bottom:1px solid #263746}
+.code-toolbar label{font-size:11px;color:#9eb3c7;font-weight:700}.code-toolbar select{min-width:150px;border:1px solid #38536b;border-radius:8px;background:#1a2938;color:#e8f5ff;padding:8px 10px;outline:none}
+.code-file-name{margin-left:auto;color:#85a0b6;font:11px ui-monospace,monospace}
+.code-editor-wrap{flex:1;min-height:0;overflow:hidden;background:#1d252d}.code-editor-wrap .CodeMirror{height:100%;font:13px/1.65 Consolas,Monaco,monospace}.CodeMirror-gutters{background:#161e27!important;border-right:1px solid #2c3946!important}.CodeMirror-linenumber{color:#667b8f!important}.CodeMirror-cursor{border-left:2px solid #65e6d0!important}
+.code-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;background:#151e29;border-top:1px solid #283746}.code-hint{color:#8297aa;font-size:10px;line-height:1.5}.code-send{border:1px solid #168c86;border-radius:9px;padding:10px 18px;background:linear-gradient(120deg,#087e78,#225ba5);color:#fff;font-weight:800;cursor:pointer}.code-send:hover{filter:brightness(1.15);box-shadow:0 0 18px #00d6bb38}.code-send:disabled{opacity:.55;cursor:wait}
+@media(max-width:760px){.code-window{height:96vh;min-height:0}.code-head{padding:10px}.code-toolbar{padding:8px}.code-file-name{width:100%;margin-left:0}.code-foot{align-items:flex-start;flex-direction:column}.code-send{width:100%}.code-launch{padding:7px 8px;font-size:10px}.code-toolbar select{min-width:125px}}
+
+/* Provider-only sign-in */
+.provider-login-list{display:grid;gap:11px;margin:22px 0 14px}
+.provider-login{height:48px;border-radius:12px;border:1px solid rgba(150,170,210,.22);background:#111a2b;color:#f5f7ff;font:650 13px Inter,sans-serif;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;transition:.2s}
+.provider-login:hover{transform:translateY(-2px);border-color:#56dfff;box-shadow:0 0 20px #20cfff20}
+.provider-login.google{background:#f7f8fc;color:#202637}.provider-login.apple{background:#050608;color:white}.provider-login.facebook{background:#1877f2;color:white}
+.provider-icon{width:23px;height:23px;border-radius:7px;background:#fff;color:#4285f4;display:grid;place-items:center;font-weight:900;font-size:16px}
+.apple .provider-icon{background:transparent;color:#fff;font-size:21px}.facebook .provider-icon{background:transparent;color:white;font-size:24px}
+.auth-provider-note{font-size:10px;color:#78849e;text-align:center;line-height:1.6}
+.mode-switch{display:flex;gap:3px;padding:3px;border:1px solid rgba(100,190,230,.18);background:rgba(5,16,31,.75);border-radius:11px}
+.mode-switch-btn{border:0;border-radius:8px;padding:8px 11px;background:transparent;color:#8292aa;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.mode-switch-btn.active{color:#eafaff;background:linear-gradient(120deg,#075a7d,#4940a2);box-shadow:0 0 14px #00cfff25}
+#socialModePanel{display:none;position:absolute;inset:56px 0 0;z-index:5;background:radial-gradient(ellipse at 70% 10%,rgba(0,174,220,.12),transparent 55%),#07101d}
+#app-main.social-mode .main-chat>.chat-body{display:none}
+#app-main.social-mode #socialModePanel{display:block}
+#app-main.social-mode .chat-topbar{position:relative;z-index:6}
+.social-layout{height:100%;display:grid;grid-template-columns:minmax(245px,310px) minmax(0,1fr);border-top:1px solid rgba(70,180,220,.13)}
+.social-rail{min-width:0;display:flex;flex-direction:column;background:rgba(5,13,25,.92);border-right:1px solid rgba(80,190,230,.18);padding:15px;overflow:hidden}
+.social-heading{display:flex;align-items:center;justify-content:space-between;padding:3px 3px 15px}
+.social-heading strong{display:block;color:#e8f8ff;font-size:14px}.social-heading small{display:block;color:#70839c;font-size:10px;margin-top:4px}
+.social-online-dot{width:8px;height:8px;background:#38e5a3;border-radius:50%;box-shadow:0 0 12px #38e5a3}
+.social-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:4px;background:#0c1a2b;border:1px solid #1d3850;border-radius:10px}
+.social-tab{border:0;border-radius:7px;padding:9px 3px;background:transparent;color:#8296ac;font-size:10px;cursor:pointer}
+.social-tab.active{background:#123b56;color:#dff9ff;box-shadow:inset 0 0 0 1px #1b7390}
+.social-tab b{display:inline-grid;place-items:center;min-width:16px;height:16px;margin-left:2px;border-radius:8px;background:#e05e86;color:white;font-size:9px}
+.social-list-view{min-height:0;flex:1;overflow:auto;padding-top:13px}.social-list-view[hidden],.social-chat-view[hidden]{display:none}
+.social-section-label{font-size:9px;letter-spacing:1.5px;color:#65768e;font-weight:800;margin:3px 5px 9px}
+.social-list{display:grid;gap:6px}
+.social-user-row{display:flex;align-items:center;gap:9px;padding:9px;border:1px solid transparent;border-radius:10px;background:rgba(255,255,255,.025);color:#dbe8f4;min-width:0}
+.social-user-row:hover{border-color:#17617b;background:#0e2638}
+.social-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#6259e8,#00b8d5);color:white;font-weight:800;font-size:13px}
+.social-avatar img{width:100%;height:100%;object-fit:cover}
+.social-avatar.large{width:38px;height:38px;flex-basis:38px}
+.social-user-meta{min-width:0;flex:1}.social-user-meta strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}.social-user-meta small{display:block;color:#74869e;font-size:9px;margin-top:3px}
+.social-action{border:1px solid #17617b;background:#0b2d42;color:#7deaff;border-radius:8px;padding:6px 8px;font-size:10px;cursor:pointer;white-space:nowrap}
+.social-action.accept{color:#75f0bb;border-color:#1c765b;background:#0d302b}.social-action.reject{color:#ff9aa9;border-color:#70404c;background:#2b1722}
+.social-account-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #1b2c40;padding-top:11px;color:#65768e;font-size:9px}
+.social-account-foot button{border:1px solid #24465c;background:#0d2234;color:#80cde5;border-radius:7px;padding:6px 8px;cursor:pointer}
+.social-conversation{min-width:0;min-height:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 0%,rgba(12,100,150,.12),transparent 60%)}
+.social-empty{margin:auto;max-width:330px;padding:25px;text-align:center;display:flex;align-items:center;flex-direction:column;gap:10px}
+.social-empty-icon{width:62px;height:62px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(135deg,#6259e8,#00b8d5);color:white;font-size:28px;box-shadow:0 0 35px #00bce533}
+.social-empty strong{color:#e8f8ff;font-size:16px}.social-empty span{color:#8293aa;font-size:11px;line-height:1.7}
+.social-chat-view{height:100%;min-height:0;display:flex;flex-direction:column}
+.social-chat-head{height:65px;flex:0 0 65px;display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid #1c3449;background:rgba(7,19,33,.7)}
+.social-back{width:30px;height:30px;border:1px solid #28465d;border-radius:9px;background:#10283b;color:#a8eaff;font-size:25px;line-height:20px;cursor:pointer}
+.social-chat-person strong{display:block;color:#e8f8ff;font-size:12px}.social-chat-person small{display:block;color:#748ba2;font-size:9px;margin-top:3px}
+.social-messages{flex:1;min-height:0;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:9px}
+.social-msg{max-width:min(72%,520px);padding:10px 13px;border-radius:13px;background:#11283b;border:1px solid #1c4058;color:#e4f4ff;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.social-msg.mine{align-self:flex-end;background:linear-gradient(135deg,#164c70,#37356f);border-color:#326e91}
+.social-msg time{display:block;color:#86a3b8;font-size:8px;margin-top:5px;text-align:right}
+.social-send-form{display:flex;gap:8px;padding:13px 16px;border-top:1px solid #1c3449;align-items:center}.social-attach-btn{width:40px;height:40px;flex:0 0 40px;border:1px solid #29475f!important;border-radius:11px!important;background:#10263a!important;color:#bfeeff!important;font-size:20px!important;padding:0!important}.social-file-card{display:flex;align-items:center;gap:10px;max-width:min(75%,520px);padding:10px 13px;border-radius:13px;background:#11283b;border:1px solid #32617b;color:#e4f4ff;font-size:12px}.social-file-card a{color:#8fe3ff;text-decoration:none;font-weight:700}.social-file-card img{display:block;max-width:220px;max-height:180px;border-radius:9px;object-fit:contain}.social-file-meta{min-width:0;overflow-wrap:anywhere}.social-file-card.mine{align-self:flex-end;background:#193858}
+.social-send-form input{flex:1;min-width:0;border:1px solid #29475f;border-radius:11px;background:#071625;color:#e9f8ff;padding:12px;outline:none;font:12px Inter,sans-serif}
+.social-send-form input:focus{border-color:#00cfff;box-shadow:0 0 14px #00cfff20}
+.social-send-form button{border:0;border-radius:10px;padding:0 17px;background:linear-gradient(120deg,#087aa6,#5143a7);color:white;font-weight:750;cursor:pointer}
+.social-empty-list{color:#73869d;text-align:center;padding:20px 8px;font-size:10px;line-height:1.6}
+@media(max-width:760px){
+ .mode-switch-btn{padding:8px 7px;font-size:9px}
+ #socialModePanel{inset:54px 0 0}
+ .social-layout{grid-template-columns:1fr}
+ .social-rail{border-right:0}
+ .social-conversation{display:none}
+ #socialModePanel.chat-open .social-rail{display:none}
+ #socialModePanel.chat-open .social-conversation{display:flex}
+ .social-list-view{max-height:calc(100vh - 210px)}
+}
+
+
+
+
+/* ===== Vanh AI mobile layout refinements ===== */
+.sidebar-close-btn{display:none}
+.chat-body:not(.has-messages){justify-content:center}
+.chat-body:not(.has-messages) .welcome-wrap{margin:auto auto 0;flex:0 0 auto}
+.chat-body:not(.has-messages) #chatInputBox{margin:18px auto auto;flex:0 0 auto;width:min(860px,100%)}
+.chat-body.has-messages{justify-content:flex-start;align-items:stretch;min-height:0}
+.chat-body.has-messages #chat-messages{flex:1 1 auto;min-height:0}
+.chat-body.has-messages #chatInputBox{flex:0 0 auto;margin:12px auto 8px}
+@media(max-width:640px){
+  .app-container>sidebar,
+  .app-container.sidebar-open>sidebar{
+    position:fixed!important;inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;
+    display:none;width:100vw!important;max-width:none!important;height:100vh!important;height:100dvh!important;
+    max-height:100dvh;padding:calc(16px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom))!important;
+    box-sizing:border-box;z-index:10000!important;overflow-y:auto!important;overflow-x:hidden!important;
+    border:0!important;border-radius:0!important;background:rgba(5,11,23,.985)!important;
+    backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);
+    box-shadow:none!important;
+  }
+  .app-container.sidebar-open>sidebar{display:flex!important}
+  .app-container.sidebar-open #sidebarBackdrop{display:block;position:fixed!important;inset:0!important;z-index:9999!important;background:rgba(0,0,0,.72)}
+  .sidebar-header{width:100%;flex:0 0 auto;display:flex!important;align-items:center;gap:12px;padding:8px 2px 16px!important}
+  .sidebar-close-btn{display:inline-flex!important;align-items:center;justify-content:center;margin-left:auto;width:42px;height:42px;flex:0 0 42px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.07);color:#fff;font-size:28px;line-height:1;cursor:pointer}
+  .app-container.sidebar-open>sidebar .brand-copy{display:flex!important;flex-direction:column}
+  .app-container.sidebar-open>sidebar .new-chat-btn span:not(.new-chat-icon){display:inline!important}
+  .app-container.sidebar-open>sidebar .new-chat-btn kbd{display:inline!important}
+  .app-container.sidebar-open>sidebar .history-tools{display:flex!important}
+  .app-container.sidebar-open>sidebar .history-title{display:block!important}
+  .app-container.sidebar-open>sidebar .history-item{display:block!important}
+  .app-container.sidebar-open>sidebar .user-name{display:block!important}
+  .app-container.sidebar-open>sidebar .logout-btn{display:block!important;width:100%}
+  .app-container.sidebar-open>sidebar .user-info-row{justify-content:flex-start!important}
+  .app-container.sidebar-open>sidebar .new-chat-btn{justify-content:flex-start!important;padding:10px 12px!important}
+  .history-section{min-height:0;flex:1 1 auto;overflow-y:auto}
+  .user-profile-box{flex:0 0 auto;margin-top:auto}
+  .chat-body{min-height:0;padding:14px 10px calc(24px + env(safe-area-inset-bottom))!important;overflow-y:auto}
+  .chat-body:not(.has-messages) .welcome-wrap{margin:auto auto 0;max-width:100%;padding:0 8px}
+  .chat-body:not(.has-messages) .welcome-orb{width:58px;height:58px;margin-bottom:13px}
+  .chat-body:not(.has-messages) .welcome-text{font-size:clamp(19px,5.5vw,24px);line-height:1.25}
+  .chat-body:not(.has-messages) #chatInputBox{width:100%;margin:16px auto auto;position:relative;bottom:auto}
+  .chat-body.has-messages #chat-messages{padding:8px 4px 18px}
+  .chat-body.has-messages #chatInputBox{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));width:100%;margin:12px auto 12px;z-index:8;box-shadow:0 12px 36px rgba(0,0,0,.48)!important}
+  #chatInputBox .input-row{min-height:42px;gap:7px}
+  #chatInputBox .draw-input-box input,#userInput{font-size:16px!important;min-width:0}
+  .attach-btn,.send-icon{flex:0 0 38px;width:38px;height:38px}
+}
+
 </style>
     <!-- Lịch sử chat đồng bộ qua Supabase Auth + Row Level Security -->
 </head>
@@ -1036,76 +1221,18 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             </div>
             <div class="auth-divider"><span>WELCOME BACK</span></div>
             <div id="login-form">
-                <h2>Đăng nhập</h2>
-                <p>Đăng nhập để đồng bộ lịch sử trên mọi thiết bị</p>
-                <div class="form-group">
-                    <label>Email</label>
-                    <input type="email" id="login-username" placeholder="Nhập email...">
+                <h2>Đăng nhập Vanh AI</h2>
+                <p>Dùng tài khoản mạng xã hội để đồng bộ trên mọi thiết bị</p>
+                <div class="provider-login-list">
+                    <button class="provider-login google" onclick="signInProvider('google')"><span class="provider-icon">G</span> Tiếp tục với Google</button>
+                    <button class="provider-login apple" onclick="signInProvider('apple')"><span class="provider-icon">●</span> Tiếp tục với Apple</button>
+                    <button class="provider-login facebook" onclick="signInProvider('facebook')"><span class="provider-icon">f</span> Tiếp tục với Facebook</button>
                 </div>
-                <div class="form-group">
-                    <label>Mật khẩu</label>
-                    <input type="password" id="login-password" placeholder="Nhập mật khẩu...">
-                </div>
-                <button class="auth-btn" onclick="handleLogin()">Đăng nhập</button>
-                <div class="google-login-wrapper" style="margin-top:12px; text-align:center;">
-                    <div id="google-login-button"></div>
-                </div>
-                <div class="switch-text">Chưa có tài khoản? <span onclick="switchTab('register')">Đăng ký ngay</span></div>
-            </div>
-
-            <div id="register-form" style="display: none;">
-                <div class="auth-form-kicker">CREATE YOUR ACCOUNT</div>
-                <h2>Đăng ký</h2>
-                <p>Tạo tài khoản Vanh AI để đồng bộ lịch sử</p>
-                <div class="form-group">
-                    <label>Email</label>
-                    <input type="email" id="reg-name" placeholder="Nhập email...">
-                </div>
-                <div class="form-group">
-                    <label>Mật khẩu</label>
-                    <input type="password" id="reg-password" placeholder="Nhập mật khẩu...">
-                </div>
-                <button class="auth-btn" onclick="handleRegister()">Đăng ký</button>
-                <div class="switch-text">Đã có tài khoản? <span onclick="switchTab('login')">Đăng nhập</span></div>
+                <div class="auth-provider-note">Vanh AI không sử dụng đăng nhập hoặc đăng ký bằng username/mật khẩu.</div>
             </div>
         </div>
     </div>
 
-
-    <!-- Vanh AI Plus modal: payment activation is handled only by trusted backend/webhook -->
-    <div id="plus-modal" role="dialog" aria-modal="true" aria-labelledby="plus-modal-title" onclick="if(event.target===this)closePlusModal()">
-      <section class="plus-dialog">
-        <button class="plus-close" onclick="closePlusModal()" aria-label="Đóng">✕</button>
-        <div class="plus-hero"><div class="plus-crown">♛</div><div><div class="plus-kicker">VANH AI MEMBERSHIP</div><div class="plus-title" id="plus-modal-title">Vanh AI Plus</div><div class="plus-subtitle">Một tài khoản · mọi thiết bị · đồng bộ qua Supabase</div></div></div>
-        <div class="plus-price-row"><div class="plus-price">49.000đ</div><div class="plus-period">/ năm</div></div>
-        <div class="plus-features">
-          <div><b>✓</b><span>Thành viên Plus gắn với tài khoản, không gắn riêng thiết bị</span></div>
-          <div><b>✓</b><span>Trạng thái thành viên được kiểm tra từ Supabase khi đăng nhập</span></div>
-          <div><b>✓</b><span>Thanh toán chuyển khoản ngân hàng bằng nội dung đơn riêng</span></div>
-          <div><b>✓</b><span>Gói Plus có thời hạn 1 năm và chỉ kích hoạt sau khi backend xác minh khoản tiền đã nhận</span></div>
-        </div>
-        <div id="plus-current-status" class="plus-status">Đang kiểm tra trạng thái thành viên…</div>
-        <button id="plus-buy-btn" class="plus-primary" onclick="createPlusOrder()">Tạo đơn thanh toán · 49.000đ/năm</button>
-        <button class="plus-secondary" onclick="refreshPlusStatus()">Làm mới trạng thái Plus</button>
-        <div id="plus-payment-box" class="plus-payment-box">
-          <div style="font-weight:750;font-size:13px">Quét QR hoặc chuyển khoản</div>
-          <div id="plus-qr-placeholder" class="plus-status">QR sẽ hiện tại đây khi backend trả về thông tin thanh toán đã cấu hình.</div>
-          <img id="plus-qr-image" class="plus-qr" alt="QR thanh toán Vanh AI Plus" style="display:none">
-          <div class="plus-bank-row"><span>Ví / đơn vị</span><strong id="plus-bank-name">MoMo</strong></div>
-          <div class="plus-bank-row"><span>Chủ tài khoản</span><strong id="plus-account-name">DOAN PHUONG HONG HANH</strong></div>
-          <div class="plus-bank-row"><span>Số điện thoại / tài khoản MoMo</span><strong id="plus-account-number">0941009129</strong></div>
-          <div class="plus-bank-row"><span>Số tiền / gói</span><strong>49.000đ / 1 năm</strong></div>
-          <div class="plus-bank-row"><span>Nội dung CK riêng của đơn</span><strong id="plus-transfer-content">Chờ tạo đơn…</strong></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-            <button class="plus-secondary" type="button" onclick="copyPlusPaymentField('plus-account-number')">Sao chép số tài khoản</button>
-            <button class="plus-secondary" type="button" onclick="copyPlusPaymentField('plus-transfer-content')">Sao chép nội dung</button>
-          </div>
-          <div id="plus-order-id" class="plus-note"></div>
-          <button class="plus-secondary" onclick="refreshPlusStatus()">Tôi đã chuyển khoản · Kiểm tra trạng thái</button>
-        </div>
-        <div class="plus-note">Thanh toán MoMo cần được đối soát bằng API/webhook phía máy chủ. Giao diện này không tự xác nhận đã nhận tiền và không tự bật Plus. Chỉ chuyển tiền khi đơn hàng được tạo thành công và có nội dung chuyển khoản riêng.</div>
-      </section>
-    </div>
 
     <!-- Giao diện chính -->
     <div class="app-container" id="app-main" style="display: none;">
@@ -1118,16 +1245,12 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
                     <span>DESKTOP</span>
                 </div>
                 <div class="online-dot" title="Đang hoạt động"></div>
+                <button class="sidebar-close-btn" type="button" onclick="closeSidebarTools()" aria-label="Đóng thanh bên" title="Đóng">×</button>
             </div>
             <button class="new-chat-btn" onclick="startNewChat()">
                 <span class="new-chat-icon">＋</span>
                 <span>Cuộc trò chuyện mới</span>
                 <kbd>Ctrl K</kbd>
-            </button>
-            <button class="plus-entry-btn" onclick="openPlusModal()" aria-label="Mua Vanh AI Plus">
-                <span class="plus-entry-icon">♛</span>
-                <span class="plus-entry-copy"><strong>Vanh AI Plus</strong><small>Mở khóa trải nghiệm cao cấp</small></span>
-                <span class="plus-entry-arrow">↗</span>
             </button>
             <div class="history-tools">
                 <div class="history-search-wrap">
@@ -1159,7 +1282,13 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
                     </div>
                 </div>
                 <div class="topbar-actions">
-                    <div class="model-pill"><i></i> Gemini Flash <span>⌄</span></div>
+                    <div class="mode-switch" role="group" aria-label="Chế độ Vanh AI">
+                        <button id="modeChatBtn" class="mode-switch-btn active" onclick="switchMainMode('ai')">✦ Chat AI</button>
+                        <button id="modeSocialBtn" class="mode-switch-btn" onclick="switchMainMode('social')">☏ Tin nhắn</button>
+                    </div>
+                    <button class="math-launch" type="button" onclick="openMathStudio()">∠ Toán học</button>
+                    <button class="code-launch" type="button" onclick="openCodePlace()">&lt;/&gt; Code Place</button>
+                    <div class="model-pill" title="Tự động: Qwen Cloud cho văn bản, Gemini Flash phân tích ảnh"><i></i><span style="color:#aeb7ca">Auto · Qwen Cloud</span></div>
                     <button class="topbar-icon" title="Giao diện">◐</button>
                     <button class="topbar-icon" title="Thông tin">ⓘ</button>
                 </div>
@@ -1204,11 +1333,134 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
                 </div>
             </div>
         </div>
+    <!-- Vanh AI Social: danh bạ, lời mời và trò chuyện riêng -->
+    <section id="socialModePanel" aria-label="Tin nhắn Vanh AI">
+      <div class="social-layout">
+        <aside class="social-rail">
+          <div class="social-heading"><div><strong>Vanh AI Connect</strong><small>Kết nối với người dùng Vanh AI</small></div><span class="social-online-dot"></span></div>
+          <div class="social-tabs">
+            <button id="socialTabContacts" class="social-tab active" onclick="showSocialTab('contacts')">Danh bạ</button>
+            <button id="socialTabRequests" class="social-tab" onclick="showSocialTab('requests')">Lời mời <b id="requestCount">0</b></button>
+            <button id="socialTabDiscover" class="social-tab" onclick="showSocialTab('discover')">Khám phá</button>
+          </div>
+          <div id="socialContactsView" class="social-list-view">
+            <div class="social-section-label">BẠN BÈ</div><div id="socialContactsList" class="social-list"></div>
+          </div>
+          <div id="socialRequestsView" class="social-list-view" hidden>
+            <div class="social-section-label">LỜI MỜI KẾT BẠN</div><div id="socialRequestsList" class="social-list"></div>
+          </div>
+          <div id="socialDiscoverView" class="social-list-view" hidden>
+            <div class="social-section-label">NGƯỜI DÙNG VANH AI</div><div id="socialDiscoverList" class="social-list"></div>
+          </div>
+          <div class="social-account-foot"><span id="socialAccountLabel">Đang đăng nhập</span><button onclick="refreshSocialData()">↻ Làm mới</button></div>
+        </aside>
+        <section class="social-conversation">
+          <div id="socialEmptyState" class="social-empty">
+            <div class="social-empty-icon">☏</div><strong>Trò chuyện cùng bạn bè</strong>
+            <span>Chọn một người trong danh bạ hoặc tìm người dùng Vanh AI để kết bạn.</span>
+          </div>
+          <div id="socialChatView" class="social-chat-view" hidden>
+            <header class="social-chat-head">
+              <button class="social-back" onclick="backToContacts()" aria-label="Quay lại danh bạ">‹</button>
+              <div id="socialChatAvatar" class="social-avatar large">V</div>
+              <div class="social-chat-person"><strong id="socialChatName">Người dùng</strong><small>Vanh AI Connect</small></div>
+            </header>
+            <div id="socialMessages" class="social-messages"></div>
+            <form id="socialSendForm" class="social-send-form">
+              <input id="socialMessageInput" maxlength="4000" autocomplete="off" placeholder="Nhập tin nhắn..." aria-label="Tin nhắn">
+              <button type="button" class="social-attach-btn" onclick="document.getElementById('socialFileInput').click()" title="Gửi ảnh hoặc tệp">＋</button>
+              <input id="socialFileInput" type="file" hidden accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip">
+              <button type="submit">Gửi ➤</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </section>
+
     </div>
+
+    <!-- Math Studio: calculator + geometry writeboard -->
+    <section id="mathStudio" aria-hidden="true">
+      <div class="math-window" role="dialog" aria-modal="true" aria-label="Vanh AI Math Studio">
+        <div class="math-head"><div><strong>✦ Vanh AI · Math Studio</strong><small>Máy tính và bảng hình học tương tác</small></div><button class="math-close" onclick="closeMathStudio()" aria-label="Đóng">×</button></div>
+        <div class="math-tabs"><button class="math-tab active" data-pane="calculator" onclick="switchMathPane('calculator',this)">▦ Máy tính</button><button class="math-tab" data-pane="writeboard" onclick="switchMathPane('writeboard',this)">✎ Writeboard hình học</button></div>
+        <div class="math-pane active" id="mathPane-calculator">
+          <div class="calc-shell"><input id="calcDisplay" class="calc-display" placeholder="Nhập biểu thức…" autocomplete="off" onkeydown="if(event.key==='Enter')calculateMath()"><div id="calcResult" class="calc-result">Kết quả sẽ hiện ở đây</div>
+            <div class="calc-grid">
+              <button class="calc-key" onclick="calcInsert('sin(')">sin</button><button class="calc-key" onclick="calcInsert('cos(')">cos</button><button class="calc-key" onclick="calcInsert('tan(')">tan</button><button class="calc-key" onclick="calcInsert('sqrt(')">√</button><button class="calc-key op" onclick="calcInsert('^')">xʸ</button>
+              <button class="calc-key" onclick="calcInsert('π')">π</button><button class="calc-key" onclick="calcInsert('e')">e</button><button class="calc-key" onclick="calcInsert('log10(')">log</button><button class="calc-key" onclick="calcInsert('log(')">ln</button><button class="calc-key op" onclick="calcInsert('!')">n!</button>
+              <button class="calc-key" onclick="calcInsert('7')">7</button><button class="calc-key" onclick="calcInsert('8')">8</button><button class="calc-key" onclick="calcInsert('9')">9</button><button class="calc-key op" onclick="calcInsert('/')">÷</button><button class="calc-key op" onclick="calcInsert('(')">(</button>
+              <button class="calc-key" onclick="calcInsert('4')">4</button><button class="calc-key" onclick="calcInsert('5')">5</button><button class="calc-key" onclick="calcInsert('6')">6</button><button class="calc-key op" onclick="calcInsert('*')">×</button><button class="calc-key op" onclick="calcInsert(')')">)</button>
+              <button class="calc-key" onclick="calcInsert('1')">1</button><button class="calc-key" onclick="calcInsert('2')">2</button><button class="calc-key" onclick="calcInsert('3')">3</button><button class="calc-key op" onclick="calcInsert('-')">−</button><button class="calc-key op" onclick="calcInsert('+')">+</button>
+              <button class="calc-key wide" onclick="calcInsert('0')">0</button><button class="calc-key" onclick="calcInsert('.')">.</button><button class="calc-key" onclick="calcBackspace()">⌫</button><button class="calc-key equal" onclick="calculateMath()">=</button>
+              <button class="calc-key wide" onclick="calcClear()">AC · Xóa</button><button class="calc-key wide" onclick="calcInsert('^2')">x²</button>
+            </div>
+            <div class="board-note" style="margin-top:12px">Lưu ý: sin, cos, tan mặc định dùng radian. Có thể nhập <b>sin(30 deg)</b> để tính theo độ.</div>
+          </div>
+        </div>
+        <div class="math-pane" id="mathPane-writeboard">
+          <div class="board-layout"><div class="board-main">
+            <div class="board-toolbar">
+              <button class="board-tool active" data-tool="select" onclick="setBoardTool('select',this)">↖ Chọn</button>
+              <button class="board-tool" data-tool="line" onclick="setBoardTool('line',this)">／ Đoạn thẳng</button>
+              <button class="board-tool" data-tool="ray" onclick="setBoardTool('ray',this)">→ Tia</button>
+              <button class="board-tool" data-tool="angle" onclick="setBoardTool('angle',this)">∠ Đo góc</button>
+              <button class="board-tool" data-tool="right" onclick="setBoardTool('right',this)">⌜ Góc vuông</button>
+              <button class="board-tool" data-tool="ruler" onclick="setBoardTool('ruler',this)">📏 Thước</button>
+              <button class="board-tool" data-tool="protractor" onclick="setBoardTool('protractor',this)">◔ Thước đo độ</button>
+              <button class="board-tool" data-tool="text" onclick="setBoardTool('text',this)">Aa Ký hiệu</button>
+              <button class="board-tool" onclick="undoBoard()">↶ Hoàn tác</button><button class="board-tool" onclick="clearBoard()">Xóa bảng</button>
+            </div>
+            <canvas id="geometryCanvas" width="1100" height="650" aria-label="Bảng vẽ hình học"></canvas>
+          </div><aside class="board-side">
+            <label for="geometryPrompt">Điều cần chứng minh / tính toán</label>
+            <textarea id="geometryPrompt" placeholder="Ví dụ: CM tam giác GDP = tam giác UWB. Tính góc G nếu biết góc D = 50°…"></textarea>
+            <div class="board-measure" id="angleReadout">Chọn công cụ “Đo góc”, sau đó chạm 3 điểm: cạnh – đỉnh – cạnh.</div>
+            <button class="board-action" onclick="askGeometryAI()">Gửi hình và yêu cầu cho AI ↗</button>
+            <div class="board-note">Đo góc: chạm lần lượt điểm trên cạnh thứ nhất, đỉnh góc, điểm trên cạnh thứ hai. Thước đo độ và góc vuông là công cụ hỗ trợ dựng hình. AI sẽ phân tích hình và đề bài; hãy kiểm tra lại kết quả nếu nét vẽ chưa rõ.</div>
+          </aside></div>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="codePlace" aria-hidden="true">
+      <div class="code-window">
+        <header class="code-head">
+          <div><strong>⌘ Code Place</strong><small>Trình soạn thảo mã nguồn · Vanh AI</small></div>
+          <div class="code-head-actions"><button class="code-close" type="button" onclick="closeCodePlace()" aria-label="Đóng">×</button></div>
+        </header>
+        <div class="code-toolbar">
+          <label for="codeLanguage">Ngôn ngữ</label>
+          <select id="codeLanguage" onchange="changeCodeLanguage(this.value)">
+            <option value="html">HTML</option><option value="javascript">JavaScript</option><option value="css">CSS</option>
+            <option value="python">Python</option><option value="cpp">C++</option><option value="java">Java</option>
+            <option value="csharp">C#</option><option value="php">PHP</option><option value="sql">SQL</option>
+            <option value="json">JSON</option><option value="typescript">TypeScript</option>
+          </select>
+          <span class="code-file-name" id="codeFileName">index.html</span>
+        </div>
+        <div class="code-editor-wrap"><textarea id="codeEditorSource" spellcheck="false"><!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Trang web của tôi</title>
+</head>
+<body>
+  <h1>Xin chào!</h1>
+</body>
+</html></textarea></div>
+        <footer class="code-foot">
+          <span class="code-hint">Tự đánh số dòng · Tự thụt lề · Đóng ngoặc/thẻ · Gợi ý mã bằng Ctrl + Space</span>
+          <button class="code-send" id="codeSendBtn" type="button" onclick="sendCodeToAI()">Gửi code cho AI ↗</button>
+        </footer>
+      </div>
+    </section>
 
     <script type="module">
         import { GoogleGenAI } from "https://esm.run/@google/genai";
         import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+        import { evaluate as mathEvaluate } from "https://esm.sh/mathjs@13.2.0";
 
         const p1 = "AQ.Ab8RN6IY-oy0TJ";
         const p2 = "8e8r2fwLSI-TsbKX8HaIYvru_cvhg-N38Yvg";
@@ -1219,117 +1471,24 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
         const supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
         let cloudSyncReady = false;
 
-        // VANH AI PLUS: paid status must come from Supabase, never localStorage/client-side toggles.
-        window.openPlusModal = async function() {
-            document.getElementById('plus-modal').classList.add('open');
-            document.body.style.overflow = 'hidden';
-            await refreshPlusStatus();
-        };
-        window.closePlusModal = function() {
-            document.getElementById('plus-modal').classList.remove('open');
-            document.body.style.overflow = '';
-        };
-        window.refreshPlusStatus = async function() {
-            const statusEl = document.getElementById('plus-current-status');
-            const buyBtn = document.getElementById('plus-buy-btn');
-            statusEl.className = 'plus-status';
-            statusEl.textContent = 'Đang kiểm tra trạng thái thành viên…';
-            try {
-                const { data: userData, error: userError } = await supabaseClient.auth.getUser();
-                if (userError) throw userError;
-                const user = userData && userData.user;
-                if (!user) {
-                    statusEl.className = 'plus-status error';
-                    statusEl.textContent = 'Bạn cần đăng nhập để mua và đồng bộ Plus trên các thiết bị.';
-                    buyBtn.disabled = true;
-                    return;
-                }
-                buyBtn.disabled = false;
-                const { data, error } = await supabaseClient.from('user_entitlements')
-                    .select('plan,expires_at,status').eq('user_id', user.id).maybeSingle();
-                if (error) {
-                    if (error.code === 'PGRST116' || /relation .*user_entitlements.* does not exist/i.test(error.message || '')) throw new Error('Chưa cấu hình bảng user_entitlements trong Supabase. Xem hướng dẫn backend đi kèm file.');
-                    throw error;
-                }
-                const valid = data && data.plan === 'plus' && data.status === 'active' && (!data.expires_at || new Date(data.expires_at).getTime() > Date.now());
-                if (valid) {
-                    statusEl.className = 'plus-status success';
-                    statusEl.textContent = '✦ Bạn đang dùng Vanh AI Plus' + (data.expires_at ? ' đến ' + new Date(data.expires_at).toLocaleDateString('vi-VN') : '') + '. Quyền lợi được gắn với tài khoản này trên mọi thiết bị.';
-                    buyBtn.textContent = 'Bạn đã có Plus';
-                    buyBtn.disabled = true;
-                } else {
-                    statusEl.textContent = 'Tài khoản hiện chưa có Plus đang hoạt động. Gói năm: 49.000đ/năm.';
-                    buyBtn.textContent = 'Tạo đơn thanh toán · 49.000đ/năm';
-                    buyBtn.disabled = false;
-                }
-            } catch (err) {
-                statusEl.className = 'plus-status error';
-                statusEl.textContent = 'Chưa kiểm tra được trạng thái Plus: ' + (err.message || 'Lỗi kết nối Supabase.');
-                buyBtn.disabled = false;
+        function getSessionDisplayTitle(session) {
+            const rawTitle = String(session?.title || '').trim();
+            const looksLikeUrl = /^https?:\/\//i.test(rawTitle) ||
+                /(?:github\.io|workers\.dev|supabase\.co)\//i.test(rawTitle) ||
+                /^[a-f0-9]{24}$/i.test(rawTitle);
+            if (rawTitle && !looksLikeUrl) return rawTitle;
+
+            const firstUserMessage = (session?.messages || []).find(message =>
+                message && message.sender === 'user' && String(message.text || '').trim()
+            );
+            const fallback = String(firstUserMessage?.text || '').replace(/\s+/g, ' ').trim();
+            if (fallback) {
+                return fallback.length > 32 ? fallback.slice(0, 32) + '…' : fallback;
             }
-        };
-        window.createPlusOrder = async function() {
-            const btn = document.getElementById('plus-buy-btn');
-            const statusEl = document.getElementById('plus-current-status');
-            const paymentBox = document.getElementById('plus-payment-box');
-            btn.disabled = true;
-            btn.textContent = 'Đang tạo đơn…';
-            statusEl.className = 'plus-status';
-            statusEl.textContent = 'Đang yêu cầu backend tạo đơn thanh toán an toàn…';
-            try {
-                const { data: userData, error: userError } = await supabaseClient.auth.getUser();
-                if (userError) throw userError;
-                if (!userData.user) throw new Error('Bạn cần đăng nhập trước khi mua Plus.');
-                const { data: responseData, error } = await supabaseClient.functions.invoke('create-plus-order', { body: { plan: 'plus_yearly', amount_vnd: 49000 } });
-                if (error) { let detail = error.message || 'Không gọi được Edge Function create-plus-order.'; try { if (error.context && typeof error.context.json === 'function') { const body = await error.context.json(); if (body && (body.error || body.message)) detail += ' — ' + (body.error || body.message); } } catch (_) {} throw new Error(detail); }
-                // Accept both backend formats: {order:{id, transfer_content}} and flat {order_id, transfer_content}.
-                const payload = responseData || {};
-                const order = payload.order || payload.data?.order || payload.data || payload;
-                const orderId = order.order_id || order.id || payload.order_id || payload.id;
-                const transferContent = order.transfer_content || order.transferContent || payload.transfer_content || payload.transferContent;
-                if (!orderId || !transferContent) {
-                    const backendMessage = payload.error || payload.message || payload.details;
-                    throw new Error(backendMessage ? String(backendMessage) : 'Backend đã phản hồi nhưng thiếu mã đơn hoặc nội dung chuyển khoản. Kiểm tra JSON trả về của Edge Function create-plus-order.');
-                }
-                document.getElementById('plus-payment-box').classList.add('show');
-                document.getElementById('plus-bank-name').textContent = order.bank_name || payload.bank_name || 'MoMo';
-                document.getElementById('plus-account-name').textContent = order.account_name || payload.account_name || 'DOAN PHUONG HONG HANH';
-                document.getElementById('plus-account-number').textContent = order.account_number || payload.account_number || '0941009129';
-                document.getElementById('plus-transfer-content').textContent = transferContent;
-                document.getElementById('plus-order-id').textContent = 'Mã đơn: ' + orderId;
-                const qr = document.getElementById('plus-qr-image');
-                const qrUrl = order.qr_url || payload.qr_url;
-                if (qrUrl && /^https:\/\//i.test(qrUrl)) { qr.src = qrUrl; qr.style.display = 'block'; document.getElementById('plus-qr-placeholder').style.display = 'none'; }
-                else { qr.style.display = 'none'; document.getElementById('plus-qr-placeholder').style.display = 'block'; document.getElementById('plus-qr-placeholder').textContent = 'Backend chưa trả QR HTTPS. Hãy cấu hình mã QR ở Edge Function trước khi chuyển khoản.'; }
-                statusEl.className = 'plus-status success';
-                statusEl.textContent = 'Đã tạo đơn. Chuyển đúng 49.000đ và ghi chính xác nội dung chuyển khoản. Gói năm chỉ được kích hoạt sau khi webhook xác minh giao dịch.';
-                btn.textContent = 'Đơn đã tạo';
-                btn.disabled = true;
-            } catch (err) {
-                statusEl.className = 'plus-status error';
-                statusEl.textContent = 'Chưa tạo được đơn: ' + (err.message || 'Backend chưa cấu hình.');
-                btn.textContent = 'Thử tạo lại đơn';
-                btn.disabled = false;
-            }
-        };
-        window.copyPlusPaymentField = async function(id) {
-            const el = document.getElementById(id);
-            const value = (el?.textContent || '').trim();
-            if (!value || value === '—' || value.includes('Chờ tạo đơn')) {
-                alert('Hãy tạo đơn thanh toán thành công trước.');
-                return;
-            }
-            try {
-                await navigator.clipboard.writeText(value);
-                alert('Đã sao chép: ' + value);
-            } catch (_) {
-                const ta = document.createElement('textarea');
-                ta.value = value; document.body.appendChild(ta); ta.select();
-                const ok = document.execCommand('copy'); ta.remove();
-                alert(ok ? 'Đã sao chép: ' + value : 'Không thể sao chép tự động.');
-            }
-        };
-        document.addEventListener('keydown', function(e) { if (e.key === 'Escape') window.closePlusModal(); });
+            return session?.messages?.some(message => message?.image)
+                ? 'Cuộc trò chuyện bằng hình ảnh'
+                : 'Cuộc trò chuyện mới';
+        }
 
         // ================= PRIVATE CONVERSATION URLS =================
         // Each conversation gets a non-sequential, unguessable URL slug.
@@ -1360,35 +1519,77 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             if (!session) return;
             const url = conversationUrl(session);
             try {
+                if (cloudSyncReady) {
+                    await cloudSaveSession(session);
+                }
                 await navigator.clipboard.writeText(url);
                 alert('Đã sao chép đường dẫn riêng:\n' + url);
-            } catch (_) {
+            } catch (error) {
+                console.error('Không lưu được hoặc không sao chép được đường dẫn:', error);
                 prompt('Sao chép đường dẫn cuộc trò chuyện:', url);
             }
-            if (cloudSyncReady) cloudSaveSession(session).catch(err => console.error('Không lưu được mã URL:', err));
         };
         function setConversationUrl(session, replace=false) {
             const target = session ? conversationUrl(session) : window.location.origin + VANHAI_BASE_PATH;
             if (replace) history.replaceState({vanhAI:true}, '', target);
             else history.pushState({vanhAI:true}, '', target);
+            document.title = session ? `${getSessionDisplayTitle(session)} | Vanh AI` : 'Vanh AI Desktop';
         }
         function showConversationAccessDenied() {
             alert('Không thể truy cập cuộc trò chuyện này. Đường dẫn không tồn tại hoặc thuộc tài khoản khác.');
             history.replaceState({vanhAI:true}, '', window.location.origin + VANHAI_BASE_PATH);
+            document.title = 'Vanh AI Desktop';
             activeSessionId = null;
             document.getElementById('chat-messages').style.display = 'none';
             document.getElementById('chat-messages').innerHTML = '';
             document.getElementById('welcome-wrap').style.display = 'flex';
             document.getElementById('welcome-msg').style.display = 'block';
         }
-        function openConversationFromCurrentUrl() {
+        async function openConversationFromCurrentUrl() {
             const slug = getConversationSlugFromUrl();
             if (!slug) {
+                // Base URL means "keep the current view". Do not call startNewChat here:
+                // the first cloud sync can finish while an answer is being generated.
                 if (window.location.pathname !== VANHAI_BASE_PATH) showConversationAccessDenied();
-                else startNewChat();
                 return;
             }
-            const index = currentChatSessions.findIndex(item => item.shareSlug === slug);
+
+            let index = currentChatSessions.findIndex(item => item.shareSlug === slug);
+
+            // A deep link may be opened on a device that has never loaded this chat.
+            // If it is not in memory, fetch it from the signed-in user's own Supabase rows.
+            if (index < 0) {
+                try {
+                    const user = await getSupabaseUser();
+                    const { data, error } = await supabaseClient
+                        .from('chat_history')
+                        .select('conversation_id,share_slug,title,messages,updated_at')
+                        .eq('user_id', user.id)
+                        .eq('share_slug', slug)
+                        .maybeSingle();
+
+                    if (error) throw error;
+                    if (data) {
+                        const session = {
+                            title: data.title,
+                            messages: data.messages || [],
+                            shareSlug: data.share_slug,
+                            cloudId: data.conversation_id,
+                            conversationId: data.conversation_id,
+                            updated_at: data.updated_at
+                        };
+                        session.title = getSessionDisplayTitle(session);
+                        currentChatSessions.unshift(session);
+                        currentChatSessions = currentChatSessions.slice(0, 20);
+                        localStorage.setItem(getHistoryKey(), JSON.stringify(currentChatSessions));
+                        loadHistory();
+                        index = currentChatSessions.findIndex(item => item.shareSlug === slug);
+                    }
+                } catch (error) {
+                    console.error('Không tải được cuộc trò chuyện theo đường dẫn:', error);
+                }
+            }
+
             if (index < 0) {
                 showConversationAccessDenied();
                 return;
@@ -1397,7 +1598,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
         }
         window.addEventListener('popstate', () => {
             if (document.getElementById('app-main')?.style.display === 'flex') {
-                openConversationFromCurrentUrl();
+                openConversationFromCurrentUrl().catch(error => console.error('Không mở được cuộc trò chuyện:', error));
             }
         });
 
@@ -1436,7 +1637,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
                 .eq('user_id', user.id).eq('conversation_id', session.cloudId).maybeSingle();
             if (findError) throw findError;
             const record = { user_id: user.id, conversation_id: session.cloudId, share_slug: session.shareSlug,
-                title: session.title || 'Cuộc trò chuyện mới', messages: session.messages || [],
+                title: getSessionDisplayTitle(session), messages: session.messages || [],
                 updated_at: new Date().toISOString() };
             const result = old
                 ? await supabaseClient.from('chat_history').update(record).eq('id', old.id)
@@ -1452,12 +1653,25 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
                 .select('conversation_id,share_slug,title,messages,updated_at')
                 .eq('user_id', user.id).order('updated_at', { ascending: false });
             if (error) throw error;
-            return (data || []).map(row => ({ title: row.title, messages: row.messages || [], shareSlug: row.share_slug,
-                cloudId: row.conversation_id, conversationId: row.conversation_id, updated_at: row.updated_at }));
+            return (data || []).map(row => {
+                const session = {
+                    title: row.title,
+                    messages: row.messages || [],
+                    shareSlug: row.share_slug,
+                    cloudId: row.conversation_id,
+                    conversationId: row.conversation_id,
+                    updated_at: row.updated_at
+                };
+                session.title = getSessionDisplayTitle(session);
+                return session;
+            });
         }
 
         async function syncHistoryFromCloud() {
             cloudSyncReady = false;
+            const previouslyActive = activeSessionId !== null
+                ? currentChatSessions[activeSessionId]?.cloudId || currentChatSessions[activeSessionId]?.conversationId || null
+                : null;
             try {
                 const user = await getSupabaseUser();
                 if (!user) throw new Error('Phiên Supabase đã hết hạn. Hãy đăng xuất rồi đăng nhập lại.');
@@ -1493,10 +1707,14 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
                     new Date(b.updated_at || 0) - new Date(a.updated_at || 0));
                 localStorage.setItem(getHistoryKey(), JSON.stringify(currentChatSessions));
                 cloudSyncReady = true;
-                activeSessionId = null;
+                // Keep the selected conversation stable when the background sync finishes.
+                activeSessionId = previouslyActive
+                    ? currentChatSessions.findIndex(item => (item.cloudId || item.conversationId) === previouslyActive)
+                    : null;
+                if (activeSessionId < 0) activeSessionId = null;
                 loadHistory();
                 console.info('Supabase chat sync successful:', currentChatSessions.length, 'sessions');
-                openConversationFromCurrentUrl();
+                await openConversationFromCurrentUrl();
             } catch (e) {
                 cloudSyncReady = false;
                 console.error('Cloud history sync error:', e);
@@ -1512,6 +1730,71 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
         const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
         let currentAttachedImage = null;
         let currentAttachedFileText = '';
+
+        let codeEditorInstance = null;
+        const codeLanguageConfig = {
+          html:{mode:'htmlmixed',ext:'html',mime:'text/html'}, javascript:{mode:'javascript',ext:'js',mime:'text/javascript'},
+          css:{mode:'css',ext:'css',mime:'text/css'}, python:{mode:'python',ext:'py',mime:'text/x-python'},
+          cpp:{mode:'text/x-c++src',ext:'cpp',mime:'text/x-c++src'}, java:{mode:'text/x-java',ext:'java',mime:'text/x-java'},
+          csharp:{mode:'text/x-csharp',ext:'cs',mime:'text/x-csharp'}, php:{mode:'application/x-httpd-php',ext:'php',mime:'application/x-httpd-php'},
+          sql:{mode:'text/x-sql',ext:'sql',mime:'text/x-sql'}, json:{mode:{name:'javascript',json:true},ext:'json',mime:'application/json'},
+          typescript:{mode:{name:'javascript',typescript:true},ext:'ts',mime:'text/typescript'}
+        };
+        const codeSuggestions = {
+          html:['<!DOCTYPE html>','<html>','<head>','<body>','<div>','<span>','<section>','<header>','<footer>','<main>','<article>','<button>','<input>','<form>','<script>','<style>','<meta>','<title>','<h1>','<p>','<a>','<img>'],
+          javascript:['const','let','var','function','async','await','return','document','window','console.log','addEventListener','querySelector','getElementById','fetch','try','catch','class','export','import'],
+          css:['display','flex','grid','position','background','color','padding','margin','border','border-radius','width','height','font-size','box-shadow','transform','transition','@media'],
+          python:['def','class','import','from','return','if','elif','else','for','while','in','print','input','range','list','dict','try','except','with','async','await'],
+          cpp:['#include <iostream>','using namespace std;','int main()','std::cout','std::cin','return 0;','int','double','float','char','string','bool','vector','if','else','for','while','class','public:','private:'],
+          java:['public class','public static void main','System.out.println','String','int','double','boolean','if','else','for','while','return','import','new','class'],
+          csharp:['using System;','namespace','class','static void Main','Console.WriteLine','string','int','bool','if','else','foreach','return','public','private'],
+          php:['<?php','echo','print','function','class','public','private','$this','$_GET','$_POST','foreach','if','else','return'],
+          sql:['SELECT','FROM','WHERE','INSERT INTO','VALUES','UPDATE','SET','DELETE FROM','CREATE TABLE','PRIMARY KEY','JOIN','ORDER BY','GROUP BY','LIMIT'],
+          json:['"name"','"value"','true','false','null'], typescript:['interface','type','const','let','function','async','await','Promise','string','number','boolean','export','import']
+        };
+        function getCodeLanguage(){return document.getElementById('codeLanguage')?.value||'html';}
+        function updateCodeFileName(){const c=codeLanguageConfig[getCodeLanguage()];document.getElementById('codeFileName').textContent='index.'+c.ext;}
+        function initCodeEditor(){
+          const ta=document.getElementById('codeEditorSource');
+          if(!ta||codeEditorInstance||!window.CodeMirror)return;
+          codeEditorInstance=CodeMirror.fromTextArea(ta,{theme:'material-darker',lineNumbers:true,mode:'htmlmixed',indentUnit:2,tabSize:2,indentWithTabs:false,smartIndent:true,matchBrackets:true,autoCloseBrackets:true,autoCloseTags:true,lineWrapping:false,styleActiveLine:true,extraKeys:{'Ctrl-Space':cm=>cm.showHint({hint:editorHintProvider,completeSingle:false}),'Tab':cm=>cm.execCommand('insertSoftTab'),'Ctrl-/':'toggleComment'}});
+          codeEditorInstance.setSize('100%','100%');
+          codeEditorInstance.on('inputRead',(cm,change)=>{
+            if(change.origin==='complete')return;
+            const cur=cm.getCursor(),token=cm.getTokenAt(cur),lang=getCodeLanguage();
+            if(token.string.length>=2 || (lang==='html'&&token.string.startsWith('<'))){
+              cm.showHint({completeSingle:false,hint:editorHintProvider});
+            }
+          });
+          codeEditorInstance.on('keydown',(cm,e)=>{if(e.key==='Tab'&&!e.shiftKey){cm.execCommand('indentMore');}});
+        }
+        function editorHintProvider(cm){
+          const cur=cm.getCursor(),token=cm.getTokenAt(cur),lang=getCodeLanguage(),list=codeSuggestions[lang]||[];
+          const word=token.string||'';let from=CodeMirror.Pos(cur.line,token.start),to=CodeMirror.Pos(cur.line,token.end);
+          let candidates=list.filter(x=>x.toLowerCase().includes(word.replace(/^</,'').toLowerCase())||x.toLowerCase().startsWith(word.toLowerCase()));
+          if(lang==='html'&&word.startsWith('<')) candidates=list.filter(x=>x.toLowerCase().startsWith(word.toLowerCase()));
+          if(!candidates.length)candidates=list.slice(0,10);
+          return {list:candidates.slice(0,18),from,to};
+        }
+        window.openCodePlace=function(){const panel=document.getElementById('codePlace');panel.classList.add('open');panel.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';setTimeout(()=>{initCodeEditor();if(codeEditorInstance){codeEditorInstance.refresh();codeEditorInstance.focus();}},80);};
+        window.closeCodePlace=function(){const panel=document.getElementById('codePlace');panel.classList.remove('open');panel.setAttribute('aria-hidden','true');document.body.style.overflow='';};
+        window.changeCodeLanguage=function(value){if(!codeLanguageConfig[value])return;updateCodeFileName();if(codeEditorInstance){codeEditorInstance.setOption('mode',codeLanguageConfig[value].mode);codeEditorInstance.focus();}};
+        window.sendCodeToAI=async function(){
+          initCodeEditor();
+          if(!codeEditorInstance){alert('Trình soạn thảo chưa tải xong. Hãy kiểm tra kết nối rồi thử lại.');return;}
+          const code=codeEditorInstance.getValue();
+          if(!code.trim()){alert('M chưa nhập code.');return;}
+          const lang=getCodeLanguage(),cfg=codeLanguageConfig[lang],filename='index.'+cfg.ext;
+          const codeFile=new File([code],filename,{type:cfg.mime});
+          currentAttachedFileText=await codeFile.text();
+          currentAttachedFileName=codeFile.name;
+          const languageNames={html:'HTML',javascript:'JavaScript',css:'CSS',python:'Python',cpp:'C++',java:'Java',csharp:'C#',php:'PHP',sql:'SQL',json:'JSON',typescript:'TypeScript'};
+          document.getElementById('userInput').value='Hãy phân tích file '+filename+' ('+languageNames[lang]+'). Kiểm tra lỗi cú pháp, lỗi logic và vấn đề có thể khiến chương trình không chạy. Nếu có lỗi, hãy giải thích ngắn gọn rồi gửi lại TOÀN BỘ mã nguồn đã sửa trong một khối code đúng ngôn ngữ. Nếu code đã ổn, hãy nêu điều cần cải thiện và gửi lại phiên bản hoàn chỉnh nếu phù hợp.';
+          const btn=document.getElementById('codeSendBtn');btn.disabled=true;btn.textContent='Đang gửi…';
+          closeCodePlace();
+          try{await window.sendMessage();}finally{btn.disabled=false;btn.textContent='Gửi code cho AI ↗';}
+        };
+
         let currentAttachedFileName = '';
 
         function getHistoryKey() {
@@ -1521,7 +1804,185 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
         let currentChatSessions = JSON.parse(localStorage.getItem(getHistoryKey())) || [];
         let activeSessionId = null;
 
-        window.onload = function() {
+
+        // ================= VANH AI CONNECT =================
+        let socialUser = null, socialActiveFriend = null, socialRealtime = null, socialRefreshBusy = false;
+        let socialCurrentTab = 'contacts';
+        const socialEsc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const socialName = profile => profile?.display_name || profile?.username || 'Người dùng Vanh AI';
+        const socialAvatar = profile => profile?.avatar_url ? `<img src="${socialEsc(profile.avatar_url)}" alt="">` : socialEsc(socialName(profile).slice(0,1).toUpperCase());
+
+        window.switchMainMode = function(mode) {
+            const app = document.getElementById('app-main');
+            const social = mode === 'social';
+            app.classList.toggle('social-mode', social);
+            document.getElementById('modeChatBtn')?.classList.toggle('active', !social);
+            document.getElementById('modeSocialBtn')?.classList.toggle('active', social);
+            if (social && socialUser) refreshSocialData();
+        };
+        window.showSocialTab = function(tab) {
+            socialCurrentTab = tab;
+            ['contacts','requests','discover'].forEach(name => {
+                document.getElementById('socialTab'+name[0].toUpperCase()+name.slice(1))?.classList.toggle('active', name===tab);
+                document.getElementById('social'+name[0].toUpperCase()+name.slice(1)+'View').hidden = name!==tab;
+            });
+        };
+        window.backToContacts = function() {
+            socialActiveFriend = null;
+            document.getElementById('socialModePanel').classList.remove('chat-open');
+            document.getElementById('socialChatView').hidden = true;
+            document.getElementById('socialEmptyState').hidden = false;
+        };
+        window.refreshSocialData = async function() {
+            if (!socialUser || socialRefreshBusy) return;
+            socialRefreshBusy = true;
+            try {
+                // Khám phá người dùng qua bảng vanh_profiles.
+                // Không phụ thuộc Edge Function list-auth-users hoặc service-role key.
+                const [profilesRes, friendsRes, requestsRes] = await Promise.all([
+                    supabaseClient.from('vanh_profiles').select('id,display_name,avatar_url').order('display_name',{ascending:true}),
+                    supabaseClient.from('vanh_friendships').select('user_low,user_high').or(`user_low.eq.${socialUser.id},user_high.eq.${socialUser.id}`),
+                    supabaseClient.from('vanh_friend_requests').select('id,requester_id,addressee_id,status,created_at').eq('addressee_id',socialUser.id).eq('status','pending').order('created_at',{ascending:false})
+                ]);
+                for (const r of [profilesRes,friendsRes,requestsRes]) if (r.error) throw r.error;
+                const profiles = (profilesRes.data || []).filter(u=>u.id!==socialUser.id);
+                const friendRows = friendsRes.data || [], requests = requestsRes.data || [];
+                const friendIds = friendRows.map(f => f.user_low===socialUser.id ? f.user_high : f.user_low);
+                // Load friend and incoming-request profiles even when outside discovery's first page.
+                const neededIds = [...new Set([...friendIds,...requests.map(r=>r.requester_id)])];
+                const byId = new Map(profiles.map(p=>[p.id,p]));
+                const contacts = friendIds.map(id=>byId.get(id)).filter(Boolean);
+                document.getElementById('socialContactsList').innerHTML = contacts.length ? contacts.map(p=>`
+                  <button class="social-user-row" onclick="openSocialChat('${p.id}')"><span class="social-avatar">${socialAvatar(p)}</span><span class="social-user-meta"><strong>${socialEsc(socialName(p))}</strong><small>Bạn bè · Nhắn tin</small></span><span>›</span></button>`).join('') : '<div class="social-empty-list">Danh bạ đang trống.<br>Khám phá người dùng để gửi lời mời kết bạn.</div>';
+                document.getElementById('socialRequestsList').innerHTML = requests.length ? requests.map(r=>{
+                    const p=byId.get(r.requester_id)||profiles.find(x=>x.id===r.requester_id);
+                    return `<div class="social-user-row"><span class="social-avatar">${p?socialAvatar(p):'V'}</span><span class="social-user-meta"><strong>${socialEsc(p?socialName(p):'Người dùng Vanh AI')}</strong><small>Muốn kết bạn với bạn</small></span><button class="social-action accept" onclick="answerFriendRequest('${r.id}',true)">✓</button><button class="social-action reject" onclick="answerFriendRequest('${r.id}',false)">✕</button></div>`;
+                }).join('') : '<div class="social-empty-list">Bạn chưa có lời mời kết bạn nào.</div>';
+                const incomingCount = requests.length;
+                document.getElementById('requestCount').textContent = incomingCount;
+                document.getElementById('socialDiscoverList').innerHTML = profiles.length ? profiles.map(p=>{
+                    const isFriend=friendIds.includes(p.id);
+                    return `<div class="social-user-row"><span class="social-avatar">${socialAvatar(p)}</span><span class="social-user-meta"><strong>${socialEsc(socialName(p))}</strong><small>${isFriend?'Đã có trong danh bạ':'Người dùng Vanh AI'}</small></span>${isFriend?'<span class="social-action">Bạn bè</span>':`<button class="social-action" onclick="sendFriendRequest('${p.id}',this)">＋ Kết bạn</button>`}</div>`;
+                }).join('') : '<div class="social-empty-list">Chưa có người dùng nào khác. Người dùng cần đăng nhập Vanh AI ít nhất một lần để xuất hiện ở đây.</div>';
+            } catch (err) {
+                console.error('Vanh AI Connect load error:',err);
+                const detail = socialEsc(err?.message || err?.details || 'Lỗi không xác định');
+                ['socialContactsList','socialRequestsList','socialDiscoverList'].forEach(id=>{
+                    const el=document.getElementById(id);
+                    if(el) el.innerHTML='<div class="social-empty-list">Không tải được Vanh AI Connect.<br><small>'+detail+'</small><br>Kiểm tra bảng và policy RLS trong Supabase.</div>';
+                });
+            } finally { socialRefreshBusy = false; }
+        };
+        window.sendFriendRequest = async function(targetId, btn) {
+            if (!socialUser || targetId===socialUser.id) return;
+            btn.disabled=true;
+            try {
+                const {data:existing,error:checkError}=await supabaseClient.from('vanh_friend_requests').select('id,status,requester_id,addressee_id').or(`and(requester_id.eq.${socialUser.id},addressee_id.eq.${targetId}),and(requester_id.eq.${targetId},addressee_id.eq.${socialUser.id})`).limit(1);
+                if(checkError) throw checkError;
+                if((existing||[]).some(x=>x.status==='pending'||x.status==='accepted')) throw new Error('Đã có lời mời hoặc hai người đã là bạn.');
+                const {error}=await supabaseClient.from('vanh_friend_requests').insert({requester_id:socialUser.id,addressee_id:targetId,status:'pending'});
+                if(error) throw error;
+                btn.textContent='Đã gửi'; btn.disabled=true;
+            } catch(err){alert(err.message||'Không gửi được lời mời.');btn.disabled=false;}
+        };
+        window.answerFriendRequest = async function(requestId, accepted) {
+            try {
+                const {error}=await supabaseClient.from('vanh_friend_requests').update({status:accepted?'accepted':'rejected'}).eq('id',requestId).eq('addressee_id',socialUser.id).eq('status','pending');
+                if(error) throw error;
+                await refreshSocialData();
+                if(accepted) showSocialTab('contacts');
+            } catch(err){alert('Không cập nhật được lời mời: '+err.message);}
+        };
+        window.openSocialChat = async function(friendId) {
+            try {
+                const {data:friend,error}=await supabaseClient.from('vanh_profiles').select('id,display_name,avatar_url').eq('id',friendId).single();
+                if(error) throw error;
+                socialActiveFriend=friend;
+                document.getElementById('socialChatName').textContent=socialName(friend);
+                document.getElementById('socialChatAvatar').innerHTML=socialAvatar(friend);
+                document.getElementById('socialEmptyState').hidden=true;
+                document.getElementById('socialChatView').hidden=false;
+                document.getElementById('socialModePanel').classList.add('chat-open');
+                await loadSocialMessages();
+                document.getElementById('socialMessageInput').focus();
+            } catch(err){alert('Không mở được cuộc trò chuyện: '+err.message);}
+        };
+        function socialParseFileBody(body){
+            if(typeof body==='string' && body.startsWith('VANHFILE:')){try{return JSON.parse(body.slice(9));}catch(e){}}
+            return null;
+        }
+        function socialPairFolder(a,b){return [a,b].sort().join('.');}
+        async function socialRenderMessage(m){
+            const mine=m.sender_id===socialUser.id, file=socialParseFileBody(m.body);
+            const time=new Date(m.created_at).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
+            if(!file)return `<div class="social-msg ${mine?'mine':''}">${socialEsc(m.body)}<time>${time}</time></div>`;
+            const {data,error}=await supabaseClient.storage.from('vanh-chat-files').createSignedUrl(file.path,3600);
+            const url=!error&&data?.signedUrl?data.signedUrl:null;
+            let preview=url&&file.type?.startsWith('image/')?`<a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="${socialEsc(file.name)}"></a>`:'';
+            return `<div class="social-file-card ${mine?'mine':''}"><div class="social-file-meta">${preview}<div>📎 ${socialEsc(file.name)}</div><small>${(file.size/1024/1024).toFixed(2)} MB</small><div>${url?`<a href="${url}" target="_blank" rel="noopener" download="${socialEsc(file.name)}">Mở / tải tệp</a>`:'Không tải được tệp'}</div><time>${time}</time></div></div>`;
+        }
+        async function loadSocialMessages() {
+            if(!socialUser||!socialActiveFriend)return;
+            const other=socialActiveFriend.id;
+            const {data,error}=await supabaseClient.from('vanh_direct_messages').select('id,sender_id,receiver_id,body,created_at').or(`and(sender_id.eq.${socialUser.id},receiver_id.eq.${other}),and(sender_id.eq.${other},receiver_id.eq.${socialUser.id})`).order('created_at',{ascending:true}).limit(200);
+            if(error) throw error;
+            const box=document.getElementById('socialMessages');
+            box.innerHTML=(data||[]).length?(await Promise.all(data.map(socialRenderMessage))).join(''):'<div class="social-empty-list">Hãy gửi lời chào đầu tiên!</div>';
+            box.scrollTop=box.scrollHeight;
+        }
+        document.getElementById('socialFileInput')?.addEventListener('change',async e=>{
+            const file=e.target.files?.[0]; if(!file||!socialUser||!socialActiveFriend)return;
+            if(file.size>15*1024*1024){alert('Mỗi tệp tối đa 15 MB.');e.target.value='';return;}
+            const allowed=file.type.startsWith('image/')||/\.(pdf|doc|docx|xls|xlsx|ppt|pptx|txt|zip)$/i.test(file.name);
+            if(!allowed){alert('Định dạng chưa được hỗ trợ.');e.target.value='';return;}
+            const sendBtn=document.querySelector('#socialSendForm button[type="submit"]');
+            try{
+                sendBtn.disabled=true;sendBtn.textContent='Đang tải...';
+                const folder=socialPairFolder(socialUser.id,socialActiveFriend.id);
+                const safeName=file.name.replace(/[^\w.() -]/g,'_').slice(-100);
+                const path=`${folder}/${crypto.randomUUID()}_${safeName}`;
+                const {error:upErr}=await supabaseClient.storage.from('vanh-chat-files').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
+                if(upErr)throw upErr;
+                const payload={name:file.name,type:file.type||'application/octet-stream',size:file.size,path};
+                const {error:msgErr}=await supabaseClient.from('vanh_direct_messages').insert({sender_id:socialUser.id,receiver_id:socialActiveFriend.id,body:'VANHFILE:'+JSON.stringify(payload)});
+                if(msgErr){await supabaseClient.storage.from('vanh-chat-files').remove([path]);throw msgErr;}
+                await loadSocialMessages();
+            }catch(err){alert('Gửi tệp thất bại: '+err.message);}
+            finally{sendBtn.disabled=false;sendBtn.textContent='Gửi ➤';e.target.value='';}
+        });
+        document.getElementById('socialSendForm')?.addEventListener('submit',async e=>{
+            e.preventDefault();const input=document.getElementById('socialMessageInput'),body=input.value.trim();
+            if(!body||!socialActiveFriend)return;
+            input.value='';
+            try {
+                const {error}=await supabaseClient.from('vanh_direct_messages').insert({sender_id:socialUser.id,receiver_id:socialActiveFriend.id,body});
+                if(error) throw error;
+                await loadSocialMessages();
+            } catch(err){input.value=body;alert('Gửi tin nhắn thất bại: '+err.message);}
+        });
+        async function initSocialConnect() {
+            const {data:{user},error}=await supabaseClient.auth.getUser();
+            if(error||!user)return;
+            socialUser=user;
+            const meta=user.user_metadata||{};
+            const displayName=meta.full_name||meta.name||meta.user_name||user.email?.split('@')[0]||'Người dùng Vanh AI';
+            const avatarUrl=meta.avatar_url||meta.picture||meta.photo_url||null;
+            const {error:profileError}=await supabaseClient.from('vanh_profiles').upsert({id:user.id,display_name:displayName,avatar_url:avatarUrl,updated_at:new Date().toISOString()},{onConflict:'id'});
+            if(profileError) console.warn('Profile sync:',profileError.message);
+            document.getElementById('socialAccountLabel').textContent=displayName;
+            await refreshSocialData();
+            if(socialRealtime) await supabaseClient.removeChannel(socialRealtime);
+            socialRealtime=supabaseClient.channel('vanh-connect-'+user.id)
+              .on('postgres_changes',{event:'*',schema:'public',table:'vanh_friend_requests'},()=>refreshSocialData())
+              .on('postgres_changes',{event:'*',schema:'public',table:'vanh_friendships'},()=>refreshSocialData())
+              .on('postgres_changes',{event:'*',schema:'public',table:'vanh_direct_messages'},payload=>{
+                const m=payload.new||payload.old;
+                if(socialActiveFriend&&m&&(m.sender_id===socialActiveFriend.id||m.receiver_id===socialActiveFriend.id))loadSocialMessages();
+              }).subscribe();
+        }
+        // =======================================================
+
+        window.onload = async function() {
             setTimeout(async () => {
                 try {
                     // Only restore the app if Supabase has a real session.
@@ -1544,139 +2005,30 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             }, 500);
         };
 
-        window.switchTab = function(tab) {
-            if (tab === 'register') {
-                document.getElementById('login-form').style.display = 'none';
-                document.getElementById('register-form').style.display = 'block';
-            } else {
-                document.getElementById('register-form').style.display = 'none';
-                document.getElementById('login-form').style.display = 'block';
-            }
-        };
-
-        // ================= GOOGLE SIGN-IN CONFIG =================
-        // 1. Tạo OAuth 2.0 Client ID loại Web application trong Google Cloud.
-        // 2. Thêm domain website vào Authorized JavaScript origins.
-        // 3. Dán Client ID vào biến bên dưới.
-        const GOOGLE_CLIENT_ID = "266226560778-8ghmsclflosn63jt232o2qv24gl3a4dn.apps.googleusercontent.com";
-
-        window.handleGoogleCredential = async function(response) {
+        // Provider-only authentication: Google, Apple and Facebook.
+        window.signInProvider = async function(provider) {
+            const allowed = ['google','apple','facebook'];
+            if (!allowed.includes(provider)) return;
             try {
-                if (!response || !response.credential) {
-                    throw new Error("Không nhận được thông tin đăng nhập Google.");
-                }
-
-                // Decode phần payload của JWT để lấy tên/email hiển thị.
-                // ID token vẫn cần được xác thực phía server nếu dùng cho hệ thống production.
-                const payload = JSON.parse(
-                    decodeURIComponent(
-                        atob(response.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))
-                        .split('')
-                        .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-                        .join('')
-                    )
-                );
-
-                const email = payload.email || "";
-                const name = payload.name || email.split("@")[0] || "Google User";
-
-                if (!email) {
-                    throw new Error("Google không trả về email.");
-                }
-
-                // Xác thực Google token bằng Supabase Auth để có user ID an toàn cho RLS.
-                const { data: authData, error: authError } = await supabaseClient.auth.signInWithIdToken({
-                    provider: 'google', token: response.credential
+                const { error } = await supabaseClient.auth.signInWithOAuth({
+                    provider,
+                    options: { redirectTo: window.location.origin + window.location.pathname }
                 });
-                if (authError) throw authError;
-                localStorage.setItem('vanh_ai_current_user', authData.user.email || email);
-                localStorage.setItem('vanh_ai_google_name', name);
-                localStorage.setItem('vanh_ai_google_picture', payload.picture || '');
-                openApp(authData.user.email || email);
+                if (error) throw error;
             } catch (err) {
-                console.error("Google Sign-In error:", err);
-                alert("Đăng nhập Google thất bại. Vui lòng thử lại.");
+                console.error('OAuth sign-in error:', err);
+                alert('Không thể đăng nhập bằng ' + provider + '. Hãy kiểm tra provider đã được bật trong Supabase và cấu hình OAuth callback. Chi tiết: ' + (err.message || 'Lỗi không xác định'));
             }
         };
-
-        function initGoogleSignIn() {
-            if (!window.google || !google.accounts || !google.accounts.id) {
-                setTimeout(initGoogleSignIn, 300);
-                return;
-            }
-
-            if (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID.startsWith("YOUR_")) {
-                console.warn("Chưa cấu hình GOOGLE_CLIENT_ID.");
-                return;
-            }
-
-            google.accounts.id.initialize({
-                client_id: GOOGLE_CLIENT_ID,
-                callback: handleGoogleCredential,
-                auto_select: false,
-                color_scheme: "dark"
-            });
-
-            google.accounts.id.renderButton(
-                document.getElementById("google-login-button"),
-                {
-                    type: "standard",
-                    theme: "outline",
-                    size: "large",
-                    text: "signin_with",
-                    shape: "rectangular",
-                    width: 300,
-                    logo_alignment: "left"
-                }
-            );
-        }
-
-        window.addEventListener("load", initGoogleSignIn);
-        // ==========================================================
 
         document.addEventListener('keydown', function(event) {
+            if(event.key==='Escape' && document.getElementById('codePlace')?.classList.contains('open')) window.closeCodePlace();
             if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
                 event.preventDefault();
                 startNewChat();
                 document.getElementById('userInput')?.focus();
             }
         });
-
-        window.handleRegister = async function() {
-            const email = document.getElementById('reg-name').value.trim();
-            const pass = document.getElementById('reg-password').value;
-            if (!email || !pass) { alert('Vui lòng nhập email và mật khẩu!'); return; }
-            if (pass.length < 6) { alert('Mật khẩu phải có ít nhất 6 ký tự.'); return; }
-            try {
-                const { data, error } = await supabaseClient.auth.signUp({ email, password: pass });
-                if (error) throw error;
-                if (data.session) {
-                    localStorage.setItem('vanh_ai_current_user', data.user.email || email);
-                    openApp(data.user.email || email);
-                } else {
-                    alert('Đăng ký thành công! Hãy kiểm tra email để xác nhận tài khoản, sau đó đăng nhập.');
-                    switchTab('login');
-                }
-            } catch (err) {
-                alert('Đăng ký thất bại: ' + (err.message || 'Vui lòng thử lại.'));
-            }
-        };
-
-        window.handleLogin = async function() {
-            const email = document.getElementById('login-username').value.trim();
-            const pass = document.getElementById('login-password').value;
-            if (!email || !pass) { alert('Vui lòng nhập email và mật khẩu!'); return; }
-            try {
-                const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: pass });
-                if (error) throw error;
-                localStorage.setItem('vanh_ai_current_user', data.user.email || email);
-                localStorage.removeItem('vanh_ai_google_name');
-                localStorage.removeItem('vanh_ai_google_picture');
-                await openApp(data.user.email || email);
-            } catch (err) {
-                alert('Đăng nhập thất bại: ' + (err.message || 'Kiểm tra email và mật khẩu.'));
-            }
-        };
 
         async function openApp(username) {
             const googleName = localStorage.getItem('vanh_ai_google_name');
@@ -1695,10 +2047,11 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             currentChatSessions = JSON.parse(localStorage.getItem(getHistoryKey())) || [];
             loadHistory();
             await syncHistoryFromCloud();
+            await initSocialConnect();
         }
 
         window.handleLogout = async function() {
-            try { await supabaseClient.auth.signOut(); } catch (e) { console.warn(e); }
+            try { if (socialRealtime) await supabaseClient.removeChannel(socialRealtime); await supabaseClient.auth.signOut(); } catch (e) { console.warn(e); }
             localStorage.removeItem('vanh_ai_current_user');
             localStorage.removeItem('vanh_ai_google_name');
             localStorage.removeItem('vanh_ai_google_picture');
@@ -1713,7 +2066,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             currentChatSessions.forEach((session, index) => {
                 if (!session.shareSlug) session.shareSlug = createConversationSlug();
                 const url = conversationUrl(session);
-                itemsHtml += `<div class="history-item history-link-item" title="${escapeHtml(session.title || 'Cuộc trò chuyện')}"><a href="${url}" onclick="event.preventDefault(); loadSession(${index})">${escapeHtml(url.replace(/^https?:\/\//,''))}</a><button type="button" class="history-copy-link" onclick="copyConversationLink(${index}, event)" title="Sao chép đường dẫn">⧉</button></div>`;
+                const displayTitle = getSessionDisplayTitle(session);
+                itemsHtml += `<div class="history-item history-link-item" title="${escapeHtml(displayTitle)}\n${escapeHtml(url)}"><a href="${url}" onclick="event.preventDefault(); loadSession(${index})">${escapeHtml(displayTitle)}</a><button type="button" class="history-copy-link" onclick="copyConversationLink(${index}, event)" title="Sao chép đường dẫn riêng">⧉</button></div>`;
             });
             historyList.innerHTML = itemsHtml;
         }
@@ -1726,7 +2080,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
                 if (!session.shareSlug) session.shareSlug = createConversationSlug();
                 const url = conversationUrl(session);
                 if ((session.title || '').toLowerCase().includes(q) || url.toLowerCase().includes(q)) {
-                    html += `<div class="history-item history-link-item" title="${escapeHtml(session.title || 'Cuộc trò chuyện')}"><a href="${url}" onclick="event.preventDefault(); loadSession(${index})">${escapeHtml(url.replace(/^https?:\/\//,''))}</a><button type="button" class="history-copy-link" onclick="copyConversationLink(${index}, event)" title="Sao chép đường dẫn">⧉</button></div>`;
+                    const displayTitle = getSessionDisplayTitle(session);
+                    html += `<div class="history-item history-link-item" title="${escapeHtml(displayTitle)}\n${escapeHtml(url)}"><a href="${url}" onclick="event.preventDefault(); loadSession(${index})">${escapeHtml(displayTitle)}</a><button type="button" class="history-copy-link" onclick="copyConversationLink(${index}, event)" title="Sao chép đường dẫn riêng">⧉</button></div>`;
                 }
             });
             historyList.innerHTML = html;
@@ -1749,8 +2104,11 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
         };
 
         window.startNewChat = function() {
+            const chatBody = document.querySelector('.chat-body');
+            if (chatBody) chatBody.classList.remove('has-messages');
             activeSessionId = null;
             if (getConversationSlugFromUrl()) setConversationUrl(null);
+            else document.title = 'Vanh AI Desktop';
             clearAttachedImage();
             document.getElementById('chat-messages').style.display = 'none';
             document.getElementById('welcome-wrap').style.display = 'flex';
@@ -1765,7 +2123,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             if (!session) return;
             if (!session.shareSlug) session.shareSlug = createConversationSlug();
             if (!options.skipUrl) setConversationUrl(session);
+            else document.title = `${getSessionDisplayTitle(session)} | Vanh AI`;
             const chatMsgs = document.getElementById('chat-messages');
+            document.querySelector('.chat-body')?.classList.add('has-messages');
             
             chatMsgs.innerHTML = '';
             document.getElementById('welcome-wrap').style.display = 'none';
@@ -1807,7 +2167,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
                     conversationId: crypto.randomUUID(),
                     cloudId: null,
                     shareSlug: createConversationSlug(),
-                    title: titleText.length > 25 ? titleText.substring(0, 25) + '...' : titleText,
+                    title: titleText.replace(/\s+/g, ' ').trim().length > 32 ? titleText.replace(/\s+/g, ' ').trim().substring(0, 32) + '…' : titleText.replace(/\s+/g, ' ').trim(),
                     messages: [
                         { sender: 'user', text: userText, image: imageBase64 },
                         { sender: 'ai', text: aiText, image: aiImageBase64 || null }
@@ -1953,6 +2313,149 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             document.getElementById('anyInputFile').click();
         };
 
+        // ================= GEMINI FLASH: PHÂN TÍCH ẢNH =================
+        async function analyzeImageWithGemini(dataUrl, userPrompt) {
+            if (!dataUrl || !dataUrl.includes(',')) {
+                throw new Error('Ảnh đính kèm không hợp lệ. Hãy thử gửi lại ảnh.');
+            }
+            const mimeType = dataUrl.slice(dataUrl.indexOf(':') + 1, dataUrl.indexOf(';')) || 'image/jpeg';
+            const base64Data = dataUrl.split(',')[1];
+            if (!base64Data) throw new Error('Không đọc được dữ liệu ảnh.');
+
+            const instruction = [
+                'Bạn là bộ phận thị giác của Vanh AI.',
+                'Hãy quan sát kỹ hình ảnh và chuyển những thông tin nhìn thấy thành mô tả văn bản rõ ràng, chính xác để một AI khác có thể phân tích tiếp.',
+                'Nếu ảnh có chữ, hãy chép lại chữ đọc được. Nếu là bài tập, giữ nguyên đề bài, số liệu, ký hiệu và yêu cầu. Nếu là biểu đồ/bảng, mô tả cấu trúc và dữ liệu. Không tự bịa chi tiết không nhìn thấy.',
+                'Chỉ trả về phần mô tả và nội dung trích xuất từ ảnh, không trả lời thay cho câu hỏi cuối cùng của người dùng.',
+                'Yêu cầu của người dùng: ' + (userPrompt || 'Hãy mô tả và phân tích nội dung hình ảnh này.')
+            ].join('\n');
+
+            let response;
+            try {
+                response = await ai.models.generateContent({
+                    model: 'gemini-3.6-flash',
+                    contents: [{
+                        role: 'user',
+                        parts: [
+                            { text: instruction },
+                            { inlineData: { mimeType, data: base64Data } }
+                        ]
+                    }]
+                });
+            } catch (error) {
+                throw new Error('Gemini Flash không phân tích được ảnh: ' + (error?.message || error));
+            }
+
+            let imageText = '';
+            try { imageText = response?.text || ''; } catch (_) {}
+            if (!imageText && response?.candidates?.[0]?.content?.parts) {
+                imageText = response.candidates[0].content.parts
+                    .filter(part => typeof part.text === 'string' && !part.thought)
+                    .map(part => part.text).join('\n').trim();
+            }
+            if (!imageText.trim()) {
+                throw new Error('Gemini Flash đã nhận ảnh nhưng không trả về nội dung phân tích.');
+            }
+            return imageText.trim();
+        }
+
+        // ================= OLLAMA LOCAL: ƯU TIÊN TỐC ĐỘ =================
+        // Khi máy tính bật và Ollama đang chạy, văn bản được xử lý trực tiếp trên máy.
+        // Nếu máy tắt/Ollama không truy cập được, tự động chuyển sang Qwen Cloud.
+        async function askOllamaLocal(promptText) {
+            const session = activeSessionId !== null ? currentChatSessions[activeSessionId] : null;
+            const messages = (session?.messages || []).slice(-10)
+                .filter(item => item && (item.sender === 'user' || item.sender === 'ai') && item.text)
+                .map(item => ({
+                    role: item.sender === 'ai' ? 'assistant' : 'user',
+                    content: String(item.text).slice(0, 6000)
+                }));
+            messages.push({ role: 'user', content: String(promptText || '').slice(0, 8000) });
+
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 4500);
+            try {
+                const response = await fetch('http://localhost:11434/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        model: 'qwen2.5:1.5b',
+                        messages,
+                        stream: false,
+                        options: { temperature: 0.6 }
+                    }),
+                    signal: controller.signal
+                });
+                if (!response.ok) throw new Error('Ollama HTTP ' + response.status);
+                const data = await response.json();
+                const answer = data?.message?.content || data?.response || '';
+                if (typeof answer !== 'string' || !answer.trim()) {
+                    throw new Error('Ollama không trả về nội dung văn bản.');
+                }
+                return answer.trim();
+            } finally {
+                clearTimeout(timeout);
+            }
+        }
+
+        // ================= CLOUDFLARE AI: QWEN CLOUD =================
+        async function askCloudflare(promptText) {
+            const session = activeSessionId !== null ? currentChatSessions[activeSessionId] : null;
+            const messages = (session?.messages || []).slice(-10)
+                .filter(item => item && (item.sender === 'user' || item.sender === 'ai') && item.text)
+                .map(item => ({
+                    role: item.sender === 'ai' ? 'assistant' : 'user',
+                    content: String(item.text).slice(0, 6000)
+                }));
+            messages.push({ role: 'user', content: String(promptText || '').slice(0, 8000) });
+
+            let response;
+            try {
+                response = await fetch('https://vanh-ai-worker.tvietanh0601.workers.dev/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ messages })
+                });
+            } catch (error) {
+                throw new Error('Không kết nối được Cloudflare AI Worker. Kiểm tra Worker đã Deploy và địa chỉ API. Chi tiết: ' + (error?.message || error));
+            }
+
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok || data?.error) {
+                throw new Error(data?.details || data?.error || ('Cloudflare Worker trả về lỗi HTTP ' + response.status));
+            }
+
+            // Cloudflare Workers AI có thể trả văn bản ở nhiều dạng JSON khác nhau.
+            const extractText = (value, depth = 0) => {
+                if (typeof value === 'string') return value.trim();
+                if (!value || typeof value !== 'object' || depth > 6) return '';
+                if (Array.isArray(value)) {
+                    for (const item of value) {
+                        const found = extractText(item, depth + 1);
+                        if (found) return found;
+                    }
+                    return '';
+                }
+                const preferredKeys = [
+                    'response', 'output_text', 'generated_text', 'text', 'content',
+                    'answer', 'completion', 'message', 'result', 'output', 'choices'
+                ];
+                for (const key of preferredKeys) {
+                    if (value[key] !== undefined && value[key] !== null) {
+                        const found = extractText(value[key], depth + 1);
+                        if (found) return found;
+                    }
+                }
+                return '';
+            };
+            const answer = extractText(data);
+            if (!answer) {
+                const preview = JSON.stringify(data).slice(0, 700);
+                throw new Error('Cloudflare đã phản hồi nhưng không tìm thấy văn bản. Dữ liệu nhận được: ' + preview);
+            }
+            return answer;
+        }
+
         window.sendMessage = async function() {
             const inputField = document.getElementById('userInput');
             const text = inputField.value.trim();
@@ -1965,6 +2468,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
 
             document.getElementById('welcome-wrap').style.display = 'none';
             document.getElementById('welcome-msg').style.display = 'none';
+            document.querySelector('.chat-body')?.classList.add('has-messages');
             const chatMsgs = document.getElementById('chat-messages');
             chatMsgs.style.display = 'flex';
 
@@ -1976,6 +2480,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             if (text) {
                 userMsgHtml += `<div>${escapeHtml(text)}</div>`;
             }
+            if (attachedFileText) userMsgHtml += `<div style="font-size:11px;color:#9fe9d7;margin-top:5px">Đã đính kèm nội dung ${escapeHtml(attachedFileName || 'tệp')}</div>`;
             userMsgHtml += `</div>`;
 
             chatMsgs.innerHTML += userMsgHtml;
@@ -2008,28 +2513,33 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
 
             let aiReply = "";
             try {
-                let contentsParam = [];
-                if (attachedFileText) {
-                    contentsParam = promptText;
-                } else if (attachedImg) {
-                    const base64Data = attachedImg.split(',')[1];
-                    const mimeType = attachedImg.substring(attachedImg.indexOf(':') + 1, attachedImg.indexOf(';'));
-                    
-                    contentsParam = [
-                        { inlineData: { data: base64Data, mimeType: mimeType } },
-                        text ? text : "Hãy mô tả hoặc phân tích hình ảnh này giúp tôi."
-                    ];
+                if (attachedImg) {
+                    const status = document.querySelector(`#${loadingId} .typewriter-content`);
+                    if (status) status.innerHTML = '<span style="color:#9c94ff">Gemini Flash đang đọc và phân tích ảnh...</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
+                    const imageAnalysis = await analyzeImageWithGemini(attachedImg, text);
+                    if (status) status.innerHTML = '<span style="color:#9c94ff">Gemini đã đọc ảnh. Qwen Cloud đang phân tích và trả lời...</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
+                    const qwenPrompt = [
+                        text ? 'Yêu cầu của người dùng: ' + text : 'Người dùng gửi ảnh và muốn bạn phân tích nội dung.',
+                        'Nội dung hình ảnh do Gemini Flash quan sát và chuyển thành văn bản:',
+                        imageAnalysis,
+                        'Hãy tự phân tích nội dung trên, giải quyết yêu cầu của người dùng và đưa ra câu trả lời hoàn chỉnh. Không cần nhắc đến quy trình chuyển ảnh thành văn bản.'
+                    ].join('\n\n');
+                    aiReply = await askCloudflare(qwenPrompt);
                 } else {
-                    contentsParam = text;
+                    // Ưu tiên Ollama trên máy để có độ trễ thấp. Nếu PC tắt hoặc Ollama
+                    // không truy cập được, tự động dùng Cloudflare để người dùng vẫn chat được.
+                    const status = document.querySelector(`#${loadingId} .typewriter-content`);
+                    try {
+                        if (status) status.innerHTML = '<span style="color:#9c94ff">Đang kết nối Ollama trên máy...</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
+                        aiReply = await askOllamaLocal(promptText || text);
+                    } catch (localError) {
+                        console.info('Ollama không khả dụng, tự chuyển sang Qwen Cloud:', localError?.message || localError);
+                        if (status) status.innerHTML = '<span style="color:#9c94ff">Ollama không khả dụng. Đang chuyển sang Qwen Cloud...</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
+                        aiReply = await askCloudflare(promptText || text);
+                    }
                 }
-
-                const response = await ai.models.generateContent({
-                    model: 'gemini-3.6-flash',
-                    contents: contentsParam,
-                });
-                aiReply = response.text || "Không nhận được phản hồi.";
             } catch (err) {
-                aiReply = "Lỗi kết nối API: " + err.message;
+                aiReply = "Lỗi AI: " + (err?.message || String(err));
             }
 
             const loadingElem = document.getElementById(loadingId);
@@ -2137,21 +2647,84 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
         window.toggleSidebarTools = toggleSidebarTools;
         window.closeSidebarTools = closeSidebarTools;
 
-        // Also bind directly for reliable taps on mobile browsers.
-        document.addEventListener('DOMContentLoaded', () => {
-            const toggle = document.getElementById('sidebarToggle');
-            if (toggle) {
-                toggle.addEventListener('click', (event) => {
-                    event.preventDefault();
-                    toggleSidebarTools();
-                });
-            }
-            const backdrop = document.getElementById('sidebarBackdrop');
-            if (backdrop) backdrop.addEventListener('click', closeSidebarTools);
+        // The button and backdrop already use inline handlers. Do not bind
+        // a second click listener here, otherwise one tap toggles twice.
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') closeSidebarTools();
         });
         window.addEventListener('resize', () => {
-            if (!window.matchMedia('(max-width: 640px)').matches) closeSidebarTools();
+            if (!window.matchMedia('(max-width: 640px)').matches) {
+                const app = document.getElementById('app-main');
+                if (app) app.classList.remove('sidebar-open');
+            }
         });
+
+        // ===== Math Studio controls =====
+        window.openMathStudio = function(){const el=document.getElementById('mathStudio');el.classList.add('open');el.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';resizeGeometryCanvas();};
+        window.closeMathStudio = function(){const el=document.getElementById('mathStudio');el.classList.remove('open');el.setAttribute('aria-hidden','true');document.body.style.overflow='';};
+        window.switchMathPane = function(name,btn){document.querySelectorAll('.math-tab').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.math-pane').forEach(x=>x.classList.toggle('active',x.id==='mathPane-'+name));if(name==='writeboard')setTimeout(resizeGeometryCanvas,30);};
+        window.calcInsert = function(v){const el=document.getElementById('calcDisplay');const a=el.selectionStart??el.value.length,b=el.selectionEnd??el.value.length;el.value=el.value.slice(0,a)+v+el.value.slice(b);el.focus();el.setSelectionRange(a+v.length,a+v.length);};
+        window.calcBackspace = function(){const el=document.getElementById('calcDisplay');const a=el.selectionStart??el.value.length,b=el.selectionEnd??el.value.length;if(a===b&&a>0)el.value=el.value.slice(0,a-1)+el.value.slice(b);else el.value=el.value.slice(0,a)+el.value.slice(b);el.focus();};
+        window.calcClear = function(){document.getElementById('calcDisplay').value='';document.getElementById('calcResult').textContent='Kết quả sẽ hiện ở đây';};
+        window.calculateMath = function(){const el=document.getElementById('calcDisplay'),out=document.getElementById('calcResult');try{const expr=el.value.trim();if(!expr) return;const result=mathEvaluate(expr);out.textContent='= '+(typeof result==='number'?Number(result.toPrecision(12)).toString():String(result));}catch(e){out.textContent='Biểu thức chưa hợp lệ';}};
+
+        let boardTool='select', boardPoints=[], boardShapes=[], boardUndo=[], boardCanvas=null, boardCtx=null, boardDragStart=null, boardPreviewPoint=null, boardPointerDown=false;
+        function boardSave(){boardUndo.push(JSON.stringify(boardShapes));if(boardUndo.length>40)boardUndo.shift();}
+        function resizeGeometryCanvas(){boardCanvas=document.getElementById('geometryCanvas');if(!boardCanvas)return;const rect=boardCanvas.getBoundingClientRect();if(!rect.width||!rect.height)return;const old=document.createElement('canvas');old.width=boardCanvas.width;old.height=boardCanvas.height;old.getContext('2d').drawImage(boardCanvas,0,0);boardCanvas.width=Math.max(700,Math.round(rect.width*devicePixelRatio));boardCanvas.height=Math.max(400,Math.round(rect.height*devicePixelRatio));boardCtx=boardCanvas.getContext('2d');boardCtx.setTransform(1,0,0,1,0,0);boardCtx.scale(devicePixelRatio,devicePixelRatio);boardRender();}
+        function boardRender(){if(!boardCanvas)return;const w=boardCanvas.width/devicePixelRatio,h=boardCanvas.height/devicePixelRatio;boardCtx.clearRect(0,0,w,h);boardCtx.lineWidth=2;boardCtx.strokeStyle='#17466a';boardCtx.fillStyle='#123d60';boardCtx.font='14px Inter, sans-serif';for(const sh of boardShapes){const p=sh.points||[];if(sh.type==='line'||sh.type==='ray'||sh.type==='ruler'){if(p.length>=2){boardCtx.beginPath();boardCtx.moveTo(p[0].x,p[0].y);boardCtx.lineTo(sh.type==='ray'?p[0].x+(p[1].x-p[0].x)*20:p[1].x,sh.type==='ray'?p[0].y+(p[1].y-p[0].y)*20:p[1].y);boardCtx.stroke();if(sh.type==='ruler'){const len=Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y);boardCtx.fillText((len/24).toFixed(1)+' ô',p[1].x+8,p[1].y-8);}}}else if(sh.type==='angle'||sh.type==='right'){if(p.length===3){const [a,v,b]=p;boardCtx.beginPath();boardCtx.moveTo(a.x,a.y);boardCtx.lineTo(v.x,v.y);boardCtx.lineTo(b.x,b.y);boardCtx.stroke();const ang1=Math.atan2(a.y-v.y,a.x-v.x),ang2=Math.atan2(b.y-v.y,b.x-v.x);let d=(ang2-ang1+Math.PI*2)%(Math.PI*2);if(d>Math.PI)d=2*Math.PI-d;const deg=d*180/Math.PI;boardCtx.beginPath();if(sh.type==='right'){const u={x:(a.x-v.x)/Math.hypot(a.x-v.x,a.y-v.y),y:(a.y-v.y)/Math.hypot(a.x-v.x,a.y-v.y)},z={x:(b.x-v.x)/Math.hypot(b.x-v.x,b.y-v.y),y:(b.y-v.y)/Math.hypot(b.x-v.x,b.y-v.y)};const k=22;boardCtx.moveTo(v.x+u.x*k,v.y+u.y*k);boardCtx.lineTo(v.x+(u.x+z.x)*k,v.y+(u.y+z.y)*k);boardCtx.lineTo(v.x+z.x*k,v.y+z.y*k);}else{boardCtx.arc(v.x,v.y,28,ang1,ang2,false);}boardCtx.strokeStyle='#e05d9d';boardCtx.stroke();boardCtx.fillStyle='#a12c6d';boardCtx.fillText(sh.type==='right'?'90°':deg.toFixed(1)+'°',v.x+30,v.y-12);boardCtx.strokeStyle='#17466a';}}else if(sh.type==='protractor'){const p=sh.points[0];boardCtx.beginPath();boardCtx.arc(p.x,p.y,90,Math.PI,0);boardCtx.strokeStyle='#e05d9d';boardCtx.stroke();for(let i=0;i<=180;i+=10){const a=Math.PI-i*Math.PI/180;boardCtx.beginPath();boardCtx.moveTo(p.x+Math.cos(a)*80,p.y-Math.sin(a)*80);boardCtx.lineTo(p.x+Math.cos(a)*(i%30===0?100:90),p.y-Math.sin(a)*(i%30===0?100:90));boardCtx.stroke();if(i%30===0)boardCtx.fillText(String(i),p.x+Math.cos(a)*112-7,p.y-Math.sin(a)*112);}}else if(sh.type==='text'){const p=sh.points[0];boardCtx.save();boardCtx.font='bold 17px Inter, sans-serif';boardCtx.fillStyle='#b12d78';boardCtx.shadowColor='#ffffff';boardCtx.shadowBlur=3;boardCtx.fillText(sh.text,p.x,p.y);boardCtx.restore();}}
+          boardCtx.fillStyle='#0b7aa0';for(const sh of boardShapes)if(sh.type!=='text')for(const p of sh.points||[]){boardCtx.beginPath();boardCtx.arc(p.x,p.y,3.5,0,Math.PI*2);boardCtx.fill();}
+          // Live drafting preview: the segment follows the pointer before it is committed.
+          if(boardDragStart && boardPreviewPoint && (boardTool==='line'||boardTool==='ray'||boardTool==='ruler')){
+            const a=boardDragStart,b=boardPreviewPoint;boardCtx.save();boardCtx.beginPath();boardCtx.setLineDash([7,5]);boardCtx.lineWidth=2.5;boardCtx.strokeStyle='#00aeea';boardCtx.shadowColor='#00cfff';boardCtx.shadowBlur=8;boardCtx.moveTo(a.x,a.y);boardCtx.lineTo(b.x,b.y);boardCtx.stroke();boardCtx.setLineDash([]);boardCtx.fillStyle='#00aeea';for(const q of [a,b]){boardCtx.beginPath();boardCtx.arc(q.x,q.y,4,0,Math.PI*2);boardCtx.fill();}boardCtx.restore();
+          }}
+        window.setBoardTool=function(t,btn){boardTool=t;document.querySelectorAll('.board-tool[data-tool]').forEach(x=>x.classList.toggle('active',x===btn));boardPoints=[];};
+        function canvasPoint(e){const r=boardCanvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+        function angleDeg(a,v,b){const x1=a.x-v.x,y1=a.y-v.y,x2=b.x-v.x,y2=b.y-v.y;const dot=x1*x2+y1*y2;return Math.acos(Math.max(-1,Math.min(1,dot/(Math.hypot(x1,y1)*Math.hypot(x2,y2)))))*180/Math.PI;}
+        function initBoard(){
+          boardCanvas=document.getElementById('geometryCanvas');
+          if(!boardCanvas||boardCanvas.dataset.ready)return;
+          boardCanvas.dataset.ready='1';boardCtx=boardCanvas.getContext('2d');
+          boardCanvas.addEventListener('pointerdown',e=>{
+            const p=canvasPoint(e);if(boardTool==='select')return;
+            if(boardTool==='line'){
+              boardPointerDown=true;boardDragStart=p;boardPreviewPoint=p;
+              try{boardCanvas.setPointerCapture(e.pointerId);}catch(_){}
+              boardRender();return;
+            }
+            if(boardTool==='protractor'){boardSave();boardShapes.push({type:'protractor',points:[p]});boardRender();return;}
+            if(boardTool==='text'){const value=prompt('Nhập ký hiệu cần đặt (ví dụ: A, B, AB, ∠ABC, 60°):');if(value&&value.trim()){boardSave();boardShapes.push({type:'text',text:value.trim().slice(0,40),points:[p]});boardRender();}return;}
+            boardPoints.push(p);
+            if((boardTool==='angle'||boardTool==='right')&&boardPoints.length===3){
+              boardSave();boardShapes.push({type:boardTool,points:[...boardPoints]});
+              if(boardTool==='angle'){const deg=angleDeg(...boardPoints);document.getElementById('angleReadout').textContent='Số đo góc ≈ '+deg.toFixed(1)+'°';}
+              else document.getElementById('angleReadout').textContent='Đã tạo ký hiệu góc vuông 90°.';
+              boardPoints=[];boardRender();
+            }else if((boardTool==='ray'||boardTool==='ruler')&&boardPoints.length===2){
+              boardSave();boardShapes.push({type:boardTool,points:[...boardPoints]});
+              if(boardTool==='ruler')document.getElementById('angleReadout').textContent='Độ dài theo lưới ≈ '+(Math.hypot(boardPoints[1].x-boardPoints[0].x,boardPoints[1].y-boardPoints[0].y)/24).toFixed(2)+' ô lưới.';
+              boardPoints=[];boardRender();
+            }
+          });
+          boardCanvas.addEventListener('pointermove',e=>{
+            if(!boardPointerDown||!boardDragStart)return;
+            boardPreviewPoint=canvasPoint(e);boardRender();
+          });
+          const finishSegment=e=>{
+            if(!boardPointerDown||!boardDragStart)return;
+            const end=canvasPoint(e),start=boardDragStart;
+            boardPointerDown=false;boardDragStart=null;boardPreviewPoint=null;
+            if(Math.hypot(end.x-start.x,end.y-start.y)>3){boardSave();boardShapes.push({type:'line',points:[start,end]});document.getElementById('angleReadout').textContent='Đã tạo đoạn thẳng.';}
+            boardRender();
+          };
+          boardCanvas.addEventListener('pointerup',finishSegment);
+          boardCanvas.addEventListener('pointercancel',finishSegment);
+        }
+        window.undoBoard=function(){if(boardUndo.length){boardShapes=JSON.parse(boardUndo.pop());boardRender();}};
+        window.clearBoard=function(){boardSave();boardShapes=[];boardPoints=[];boardDragStart=null;boardPreviewPoint=null;boardPointerDown=false;boardRender();document.getElementById('angleReadout').textContent='Đã xóa bảng vẽ.';};
+        window.askGeometryAI=function(){const prompt=document.getElementById('geometryPrompt').value.trim();if(!prompt){alert('Nhập yêu cầu hình học trước nhé.');return;}if(!boardCanvas)return;const image=boardCanvas.toDataURL('image/png');currentAttachedImage=image;document.getElementById('userInput').value='Hãy phân tích hình vẽ hình học đính kèm và giải yêu cầu sau từng bước: '+prompt+'\nHãy đọc các ký hiệu và số đo nhìn thấy được; nếu dữ kiện chưa đủ, hãy nói rõ.';closeMathStudio();window.sendMessage();};
+        document.addEventListener('DOMContentLoaded',()=>{initBoard();});
+        window.addEventListener('resize',()=>{if(document.getElementById('mathStudio')?.classList.contains('open'))resizeGeometryCanvas();});
+
     </script>
 </body>
 </html>

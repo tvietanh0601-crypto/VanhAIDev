@@ -1149,6 +1149,54 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
 
 
 
+
+/* ===== Vanh AI mobile layout refinements ===== */
+.sidebar-close-btn{display:none}
+.chat-body:not(.has-messages){justify-content:center}
+.chat-body:not(.has-messages) .welcome-wrap{margin:auto auto 0;flex:0 0 auto}
+.chat-body:not(.has-messages) #chatInputBox{margin:18px auto auto;flex:0 0 auto;width:min(860px,100%)}
+.chat-body.has-messages{justify-content:flex-start;align-items:stretch;min-height:0}
+.chat-body.has-messages #chat-messages{flex:1 1 auto;min-height:0}
+.chat-body.has-messages #chatInputBox{flex:0 0 auto;margin:12px auto 8px}
+@media(max-width:640px){
+  .app-container>sidebar,
+  .app-container.sidebar-open>sidebar{
+    position:fixed!important;inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;
+    display:none;width:100vw!important;max-width:none!important;height:100vh!important;height:100dvh!important;
+    max-height:100dvh;padding:calc(16px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom))!important;
+    box-sizing:border-box;z-index:10000!important;overflow-y:auto!important;overflow-x:hidden!important;
+    border:0!important;border-radius:0!important;background:rgba(5,11,23,.985)!important;
+    backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);
+    box-shadow:none!important;
+  }
+  .app-container.sidebar-open>sidebar{display:flex!important}
+  .app-container.sidebar-open #sidebarBackdrop{display:block;position:fixed!important;inset:0!important;z-index:9999!important;background:rgba(0,0,0,.72)}
+  .sidebar-header{width:100%;flex:0 0 auto;display:flex!important;align-items:center;gap:12px;padding:8px 2px 16px!important}
+  .sidebar-close-btn{display:inline-flex!important;align-items:center;justify-content:center;margin-left:auto;width:42px;height:42px;flex:0 0 42px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.07);color:#fff;font-size:28px;line-height:1;cursor:pointer}
+  .app-container.sidebar-open>sidebar .brand-copy{display:flex!important;flex-direction:column}
+  .app-container.sidebar-open>sidebar .new-chat-btn span:not(.new-chat-icon){display:inline!important}
+  .app-container.sidebar-open>sidebar .new-chat-btn kbd{display:inline!important}
+  .app-container.sidebar-open>sidebar .history-tools{display:flex!important}
+  .app-container.sidebar-open>sidebar .history-title{display:block!important}
+  .app-container.sidebar-open>sidebar .history-item{display:block!important}
+  .app-container.sidebar-open>sidebar .user-name{display:block!important}
+  .app-container.sidebar-open>sidebar .logout-btn{display:block!important;width:100%}
+  .app-container.sidebar-open>sidebar .user-info-row{justify-content:flex-start!important}
+  .app-container.sidebar-open>sidebar .new-chat-btn{justify-content:flex-start!important;padding:10px 12px!important}
+  .history-section{min-height:0;flex:1 1 auto;overflow-y:auto}
+  .user-profile-box{flex:0 0 auto;margin-top:auto}
+  .chat-body{min-height:0;padding:14px 10px calc(24px + env(safe-area-inset-bottom))!important;overflow-y:auto}
+  .chat-body:not(.has-messages) .welcome-wrap{margin:auto auto 0;max-width:100%;padding:0 8px}
+  .chat-body:not(.has-messages) .welcome-orb{width:58px;height:58px;margin-bottom:13px}
+  .chat-body:not(.has-messages) .welcome-text{font-size:clamp(19px,5.5vw,24px);line-height:1.25}
+  .chat-body:not(.has-messages) #chatInputBox{width:100%;margin:16px auto auto;position:relative;bottom:auto}
+  .chat-body.has-messages #chat-messages{padding:8px 4px 18px}
+  .chat-body.has-messages #chatInputBox{position:sticky;bottom:max(12px,env(safe-area-inset-bottom));width:100%;margin:12px auto 12px;z-index:8;box-shadow:0 12px 36px rgba(0,0,0,.48)!important}
+  #chatInputBox .input-row{min-height:42px;gap:7px}
+  #chatInputBox .draw-input-box input,#userInput{font-size:16px!important;min-width:0}
+  .attach-btn,.send-icon{flex:0 0 38px;width:38px;height:38px}
+}
+
 </style>
     <!-- Lịch sử chat đồng bộ qua Supabase Auth + Row Level Security -->
 </head>
@@ -1197,6 +1245,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
                     <span>DESKTOP</span>
                 </div>
                 <div class="online-dot" title="Đang hoạt động"></div>
+                <button class="sidebar-close-btn" type="button" onclick="closeSidebarTools()" aria-label="Đóng thanh bên" title="Đóng">×</button>
             </div>
             <button class="new-chat-btn" onclick="startNewChat()">
                 <span class="new-chat-icon">＋</span>
@@ -1422,6 +1471,25 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
         const supabaseClient = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
         let cloudSyncReady = false;
 
+        function getSessionDisplayTitle(session) {
+            const rawTitle = String(session?.title || '').trim();
+            const looksLikeUrl = /^https?:\/\//i.test(rawTitle) ||
+                /(?:github\.io|workers\.dev|supabase\.co)\//i.test(rawTitle) ||
+                /^[a-f0-9]{24}$/i.test(rawTitle);
+            if (rawTitle && !looksLikeUrl) return rawTitle;
+
+            const firstUserMessage = (session?.messages || []).find(message =>
+                message && message.sender === 'user' && String(message.text || '').trim()
+            );
+            const fallback = String(firstUserMessage?.text || '').replace(/\s+/g, ' ').trim();
+            if (fallback) {
+                return fallback.length > 32 ? fallback.slice(0, 32) + '…' : fallback;
+            }
+            return session?.messages?.some(message => message?.image)
+                ? 'Cuộc trò chuyện bằng hình ảnh'
+                : 'Cuộc trò chuyện mới';
+        }
+
         // ================= PRIVATE CONVERSATION URLS =================
         // Each conversation gets a non-sequential, unguessable URL slug.
         // Actual access control is enforced by Supabase Auth + RLS, not by the slug.
@@ -1451,18 +1519,21 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             if (!session) return;
             const url = conversationUrl(session);
             try {
+                if (cloudSyncReady) {
+                    await cloudSaveSession(session);
+                }
                 await navigator.clipboard.writeText(url);
                 alert('Đã sao chép đường dẫn riêng:\n' + url);
-            } catch (_) {
+            } catch (error) {
+                console.error('Không lưu được hoặc không sao chép được đường dẫn:', error);
                 prompt('Sao chép đường dẫn cuộc trò chuyện:', url);
             }
-            if (cloudSyncReady) cloudSaveSession(session).catch(err => console.error('Không lưu được mã URL:', err));
         };
         function setConversationUrl(session, replace=false) {
             const target = session ? conversationUrl(session) : window.location.origin + VANHAI_BASE_PATH;
             if (replace) history.replaceState({vanhAI:true}, '', target);
             else history.pushState({vanhAI:true}, '', target);
-            document.title = session ? `${session.title || 'Cuộc trò chuyện'} | Vanh AI` : 'Vanh AI Desktop';
+            document.title = session ? `${getSessionDisplayTitle(session)} | Vanh AI` : 'Vanh AI Desktop';
         }
         function showConversationAccessDenied() {
             alert('Không thể truy cập cuộc trò chuyện này. Đường dẫn không tồn tại hoặc thuộc tài khoản khác.');
@@ -1474,14 +1545,51 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             document.getElementById('welcome-wrap').style.display = 'flex';
             document.getElementById('welcome-msg').style.display = 'block';
         }
-        function openConversationFromCurrentUrl() {
+        async function openConversationFromCurrentUrl() {
             const slug = getConversationSlugFromUrl();
             if (!slug) {
+                // Base URL means "keep the current view". Do not call startNewChat here:
+                // the first cloud sync can finish while an answer is being generated.
                 if (window.location.pathname !== VANHAI_BASE_PATH) showConversationAccessDenied();
-                else startNewChat();
                 return;
             }
-            const index = currentChatSessions.findIndex(item => item.shareSlug === slug);
+
+            let index = currentChatSessions.findIndex(item => item.shareSlug === slug);
+
+            // A deep link may be opened on a device that has never loaded this chat.
+            // If it is not in memory, fetch it from the signed-in user's own Supabase rows.
+            if (index < 0) {
+                try {
+                    const user = await getSupabaseUser();
+                    const { data, error } = await supabaseClient
+                        .from('chat_history')
+                        .select('conversation_id,share_slug,title,messages,updated_at')
+                        .eq('user_id', user.id)
+                        .eq('share_slug', slug)
+                        .maybeSingle();
+
+                    if (error) throw error;
+                    if (data) {
+                        const session = {
+                            title: data.title,
+                            messages: data.messages || [],
+                            shareSlug: data.share_slug,
+                            cloudId: data.conversation_id,
+                            conversationId: data.conversation_id,
+                            updated_at: data.updated_at
+                        };
+                        session.title = getSessionDisplayTitle(session);
+                        currentChatSessions.unshift(session);
+                        currentChatSessions = currentChatSessions.slice(0, 20);
+                        localStorage.setItem(getHistoryKey(), JSON.stringify(currentChatSessions));
+                        loadHistory();
+                        index = currentChatSessions.findIndex(item => item.shareSlug === slug);
+                    }
+                } catch (error) {
+                    console.error('Không tải được cuộc trò chuyện theo đường dẫn:', error);
+                }
+            }
+
             if (index < 0) {
                 showConversationAccessDenied();
                 return;
@@ -1490,7 +1598,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
         }
         window.addEventListener('popstate', () => {
             if (document.getElementById('app-main')?.style.display === 'flex') {
-                openConversationFromCurrentUrl();
+                openConversationFromCurrentUrl().catch(error => console.error('Không mở được cuộc trò chuyện:', error));
             }
         });
 
@@ -1529,7 +1637,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
                 .eq('user_id', user.id).eq('conversation_id', session.cloudId).maybeSingle();
             if (findError) throw findError;
             const record = { user_id: user.id, conversation_id: session.cloudId, share_slug: session.shareSlug,
-                title: session.title || 'Cuộc trò chuyện mới', messages: session.messages || [],
+                title: getSessionDisplayTitle(session), messages: session.messages || [],
                 updated_at: new Date().toISOString() };
             const result = old
                 ? await supabaseClient.from('chat_history').update(record).eq('id', old.id)
@@ -1545,12 +1653,25 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
                 .select('conversation_id,share_slug,title,messages,updated_at')
                 .eq('user_id', user.id).order('updated_at', { ascending: false });
             if (error) throw error;
-            return (data || []).map(row => ({ title: row.title, messages: row.messages || [], shareSlug: row.share_slug,
-                cloudId: row.conversation_id, conversationId: row.conversation_id, updated_at: row.updated_at }));
+            return (data || []).map(row => {
+                const session = {
+                    title: row.title,
+                    messages: row.messages || [],
+                    shareSlug: row.share_slug,
+                    cloudId: row.conversation_id,
+                    conversationId: row.conversation_id,
+                    updated_at: row.updated_at
+                };
+                session.title = getSessionDisplayTitle(session);
+                return session;
+            });
         }
 
         async function syncHistoryFromCloud() {
             cloudSyncReady = false;
+            const previouslyActive = activeSessionId !== null
+                ? currentChatSessions[activeSessionId]?.cloudId || currentChatSessions[activeSessionId]?.conversationId || null
+                : null;
             try {
                 const user = await getSupabaseUser();
                 if (!user) throw new Error('Phiên Supabase đã hết hạn. Hãy đăng xuất rồi đăng nhập lại.');
@@ -1586,10 +1707,14 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
                     new Date(b.updated_at || 0) - new Date(a.updated_at || 0));
                 localStorage.setItem(getHistoryKey(), JSON.stringify(currentChatSessions));
                 cloudSyncReady = true;
-                activeSessionId = null;
+                // Keep the selected conversation stable when the background sync finishes.
+                activeSessionId = previouslyActive
+                    ? currentChatSessions.findIndex(item => (item.cloudId || item.conversationId) === previouslyActive)
+                    : null;
+                if (activeSessionId < 0) activeSessionId = null;
                 loadHistory();
                 console.info('Supabase chat sync successful:', currentChatSessions.length, 'sessions');
-                openConversationFromCurrentUrl();
+                await openConversationFromCurrentUrl();
             } catch (e) {
                 cloudSyncReady = false;
                 console.error('Cloud history sync error:', e);
@@ -1941,7 +2066,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             currentChatSessions.forEach((session, index) => {
                 if (!session.shareSlug) session.shareSlug = createConversationSlug();
                 const url = conversationUrl(session);
-                const displayTitle = session.title || 'Cuộc trò chuyện mới';
+                const displayTitle = getSessionDisplayTitle(session);
                 itemsHtml += `<div class="history-item history-link-item" title="${escapeHtml(displayTitle)}\n${escapeHtml(url)}"><a href="${url}" onclick="event.preventDefault(); loadSession(${index})">${escapeHtml(displayTitle)}</a><button type="button" class="history-copy-link" onclick="copyConversationLink(${index}, event)" title="Sao chép đường dẫn riêng">⧉</button></div>`;
             });
             historyList.innerHTML = itemsHtml;
@@ -1955,7 +2080,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
                 if (!session.shareSlug) session.shareSlug = createConversationSlug();
                 const url = conversationUrl(session);
                 if ((session.title || '').toLowerCase().includes(q) || url.toLowerCase().includes(q)) {
-                    const displayTitle = session.title || 'Cuộc trò chuyện mới';
+                    const displayTitle = getSessionDisplayTitle(session);
                     html += `<div class="history-item history-link-item" title="${escapeHtml(displayTitle)}\n${escapeHtml(url)}"><a href="${url}" onclick="event.preventDefault(); loadSession(${index})">${escapeHtml(displayTitle)}</a><button type="button" class="history-copy-link" onclick="copyConversationLink(${index}, event)" title="Sao chép đường dẫn riêng">⧉</button></div>`;
                 }
             });
@@ -1979,6 +2104,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
         };
 
         window.startNewChat = function() {
+            const chatBody = document.querySelector('.chat-body');
+            if (chatBody) chatBody.classList.remove('has-messages');
             activeSessionId = null;
             if (getConversationSlugFromUrl()) setConversationUrl(null);
             else document.title = 'Vanh AI Desktop';
@@ -1996,8 +2123,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             if (!session) return;
             if (!session.shareSlug) session.shareSlug = createConversationSlug();
             if (!options.skipUrl) setConversationUrl(session);
-            else document.title = `${session.title || 'Cuộc trò chuyện'} | Vanh AI`;
+            else document.title = `${getSessionDisplayTitle(session)} | Vanh AI`;
             const chatMsgs = document.getElementById('chat-messages');
+            document.querySelector('.chat-body')?.classList.add('has-messages');
             
             chatMsgs.innerHTML = '';
             document.getElementById('welcome-wrap').style.display = 'none';
@@ -2340,6 +2468,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
 
             document.getElementById('welcome-wrap').style.display = 'none';
             document.getElementById('welcome-msg').style.display = 'none';
+            document.querySelector('.chat-body')?.classList.add('has-messages');
             const chatMsgs = document.getElementById('chat-messages');
             chatMsgs.style.display = 'flex';
 

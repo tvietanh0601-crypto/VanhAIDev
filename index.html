@@ -56,52 +56,74 @@
             overflow: hidden;
         }
 
-        /* --- ADMIN WELCOME TOAST --- */
+        /* --- ADMIN WELCOME CENTER MODAL --- */
         #admin-welcome-toast {
             position: fixed;
-            top: 22px;
-            left: 50%;
-            transform: translate(-50%, -18px) scale(.98);
-            z-index: 3000;
+            inset: 0;
+            z-index: 5000;
             display: flex;
             align-items: center;
-            gap: 12px;
-            width: max-content;
-            max-width: calc(100vw - 28px);
-            padding: 13px 20px;
-            border: 1px solid rgba(67, 210, 255, .48);
-            border-radius: 15px;
-            color: #eaf8ff;
-            background: linear-gradient(135deg, rgba(5, 25, 49, .97), rgba(10, 57, 91, .96));
-            box-shadow: 0 12px 42px rgba(0, 0, 0, .38), 0 0 26px rgba(0, 190, 255, .18), inset 0 0 18px rgba(45, 180, 255, .08);
-            font-size: 14px;
-            font-weight: 700;
-            letter-spacing: .15px;
+            justify-content: center;
+            gap: 18px;
+            padding: 28px;
+            color: #f2fbff;
+            background: rgba(1, 8, 22, .58);
+            backdrop-filter: blur(9px);
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
-            transition: opacity .35s ease, transform .35s ease, visibility .35s ease;
-            backdrop-filter: blur(14px);
+            transition: opacity .35s ease, visibility .35s ease;
         }
         #admin-welcome-toast.visible {
             opacity: 1;
             visibility: visible;
-            transform: translate(-50%, 0) scale(1);
+        }
+        #admin-welcome-toast .admin-welcome-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            width: min(760px, calc(100vw - 36px));
+            min-height: 260px;
+            padding: 44px 36px;
+            text-align: center;
+            border: 1px solid rgba(75, 220, 255, .72);
+            border-radius: 28px;
+            background: linear-gradient(145deg, rgba(4, 28, 57, .98), rgba(7, 66, 103, .97) 55%, rgba(35, 34, 100, .97));
+            box-shadow: 0 25px 100px rgba(0,0,0,.58), 0 0 65px rgba(0,190,255,.28), inset 0 0 35px rgba(70,190,255,.10);
+            transform: translateY(24px) scale(.92);
+            transition: transform .45s cubic-bezier(.16,1,.3,1);
+        }
+        #admin-welcome-toast.visible .admin-welcome-card {
+            transform: translateY(0) scale(1);
         }
         #admin-welcome-toast .admin-welcome-icon {
             display: grid;
             place-items: center;
-            flex: 0 0 30px;
-            width: 30px;
-            height: 30px;
-            border-radius: 10px;
+            width: 76px;
+            height: 76px;
+            border-radius: 24px;
             color: #fff;
             background: linear-gradient(135deg, #168de0, #6655df);
-            box-shadow: 0 0 18px rgba(38, 173, 255, .38);
-            font-size: 16px;
+            box-shadow: 0 0 34px rgba(38, 173, 255, .55);
+            font-size: 42px;
+        }
+        #admin-welcome-toast .admin-welcome-title {
+            font-size: clamp(25px, 4vw, 42px);
+            line-height: 1.2;
+            font-weight: 900;
+            letter-spacing: -.8px;
+            text-shadow: 0 0 25px rgba(66, 210, 255, .28);
+        }
+        #admin-welcome-toast .admin-welcome-subtitle {
+            color: #a9d7ed;
+            font-size: clamp(13px, 1.7vw, 17px);
+            letter-spacing: .4px;
         }
         @media (max-width: 480px) {
-            #admin-welcome-toast { top: 12px; padding: 11px 14px; font-size: 12px; }
+            #admin-welcome-toast .admin-welcome-card { min-height: 220px; padding: 34px 20px; border-radius: 22px; }
+            #admin-welcome-toast .admin-welcome-icon { width: 62px; height: 62px; border-radius: 19px; font-size: 34px; }
         }
 
         /* --- MÀN HÌNH INTRO --- */
@@ -1263,8 +1285,11 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
         <div class="intro-dot"></div>
     </div>
     <div id="admin-welcome-toast" role="status" aria-live="polite">
-        <span class="admin-welcome-icon">✦</span>
-        <span>Chào mừng ADMIN - Trần Việt Anh</span>
+        <div class="admin-welcome-card">
+            <span class="admin-welcome-icon">✦</span>
+            <div class="admin-welcome-title">Chào mừng ADMIN</div>
+            <div class="admin-welcome-subtitle">Trần Việt Anh · Vanh AI Dev</div>
+        </div>
     </div>
 
     <!-- Màn hình Đăng nhập -->
@@ -2137,7 +2162,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
 
             // Intro ends after 3.2s + 0.45s fade-out. If the app takes longer to load,
             // show the greeting immediately after the app is ready.
-            const introEndAt = VANH_PAGE_STARTED_AT + 3700;
+            const introEndAt = VANH_PAGE_STARTED_AT + 3650;
             const waitMs = Math.max(0, introEndAt - Date.now());
             if (waitMs) await new Promise(resolve => setTimeout(resolve, waitMs));
 
@@ -2164,16 +2189,21 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             }
             document.getElementById('auth-screen').style.display = 'none';
             document.getElementById('app-main').style.display = 'flex';
+            // Start checking the admin greeting immediately; do not wait for cloud history or Connect.
+            const adminGreetingTask = (async () => {
+                try {
+                    const { data: { user } } = await supabaseClient.auth.getUser();
+                    await showAdminWelcomeAfterIntro(user);
+                } catch (error) {
+                    console.warn('Không thể kiểm tra tài khoản để hiển thị lời chào admin:', error);
+                }
+            })();
+
             currentChatSessions = JSON.parse(localStorage.getItem(getHistoryKey())) || [];
             loadHistory();
             await syncHistoryFromCloud();
             await initSocialConnect();
-            try {
-                const { data: { user } } = await supabaseClient.auth.getUser();
-                await showAdminWelcomeAfterIntro(user);
-            } catch (error) {
-                console.warn('Không thể kiểm tra tài khoản để hiển thị lời chào admin:', error);
-            }
+            await adminGreetingTask;
         }
 
         window.handleLogout = async function() {
@@ -2622,10 +2652,10 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
                     // không truy cập được, tự động dùng Cloudflare để người dùng vẫn chat được.
                     const status = document.querySelector(`#${loadingId} .typewriter-content`);
                     try {
-                        if (status) status.innerHTML = '<span style="color:#9c94ff">Đang kết nối Ollama trên máy...</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
+                        if (status) status.innerHTML = '<span style="color:#9c94ff">đang suy nghĩ</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
                         aiReply = await askOllamaLocal(promptText || text);
                     } catch (localError) {
-                        console.info('Ollama không khả dụng, tự chuyển sang Qwen Cloud:', localError?.message || localError);
+                        console.info('đang suy nghĩ:', localError?.message || localError);
                         if (status) status.innerHTML = '<span style="color:#9c94ff">Ollama không khả dụng. Đang chuyển sang Qwen Cloud...</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
                         aiReply = await askCloudflare(promptText || text);
                     }

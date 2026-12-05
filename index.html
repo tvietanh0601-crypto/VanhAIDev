@@ -27,7 +27,6 @@
     <!-- Thư viện Marked.js để dịch Markdown -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://accounts.google.com/gsi/client" async></script>
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 
     <!-- Thư viện KaTeX để render công thức toán học -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
@@ -1052,7 +1051,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
 .math-pane{display:none;flex:1;min-height:0;overflow:auto;padding:16px}.math-pane.active{display:block}
 .calc-shell{max-width:760px;margin:0 auto;border:1px solid #2b4962;border-radius:17px;padding:16px;background:#09182a;box-shadow:inset 0 0 25px #00101e}
 .calc-display{width:100%;height:76px;border:1px solid #31536e;border-radius:12px;background:#06111f;color:#dffaff;font-size:26px;text-align:right;padding:12px 16px;outline:none;margin-bottom:12px}
-.calc-result{height:26px;text-align:right;color:#59dfff;font-size:14px;margin:-5px 5px 10px}
+.calc-latex-preview{min-height:44px;margin:8px 0;padding:10px 14px;display:flex;align-items:center;justify-content:center;overflow-x:auto;border:1px solid rgba(125,190,230,.22);border-radius:12px;background:rgba(7,22,39,.55);color:#d8efff;font-size:20px}.calc-latex-preview:empty{display:none}
+        .calc-result{height:26px;text-align:right;color:#59dfff;font-size:14px;margin:-5px 5px 10px}
 .calc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .calc-key{min-height:48px;border:1px solid #263f57;border-radius:10px;background:linear-gradient(145deg,#172b40,#101e31);color:#e2f4ff;font-size:17px;cursor:pointer;transition:.16s}
 .calc-key:hover{border-color:#00cfff;box-shadow:0 0 14px #00cfff38;transform:translateY(-2px)}.calc-key.op{background:#123b56;color:#73eaff}.calc-key.equal{background:linear-gradient(120deg,#087aa6,#5547ba);font-weight:800}.calc-key.wide{grid-column:span 2}
@@ -1392,7 +1392,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
         <div class="math-head"><div><strong>✦ Vanh AI · Math Studio</strong><small>Máy tính và bảng hình học tương tác</small></div><button class="math-close" onclick="closeMathStudio()" aria-label="Đóng">×</button></div>
         <div class="math-tabs"><button class="math-tab active" data-pane="calculator" onclick="switchMathPane('calculator',this)">▦ Máy tính</button><button class="math-tab" data-pane="writeboard" onclick="switchMathPane('writeboard',this)">✎ Writeboard hình học</button></div>
         <div class="math-pane active" id="mathPane-calculator">
-          <div class="calc-shell"><input id="calcDisplay" class="calc-display" placeholder="Nhập biểu thức…" autocomplete="off" onkeydown="if(event.key==='Enter')calculateMath()"><div id="calcResult" class="calc-result">Kết quả sẽ hiện ở đây</div>
+          <div class="calc-shell"><input id="calcDisplay" class="calc-display" placeholder="Nhập biểu thức…" autocomplete="off" oninput="updateCalcPreview()" onkeydown="if(event.key==='Enter')calculateMath()"><div id="calcLatexPreview" class="calc-latex-preview" aria-live="polite">Xem trước công thức bằng KaTeX</div><div id="calcResult" class="calc-result">Kết quả sẽ hiện ở đây</div>
             <div class="calc-grid">
               <button class="calc-key" onclick="calcInsert('sin(')">sin</button><button class="calc-key" onclick="calcInsert('cos(')">cos</button><button class="calc-key" onclick="calcInsert('tan(')">tan</button><button class="calc-key" onclick="calcInsert('sqrt(')">√</button><button class="calc-key op" onclick="calcInsert('^')">xʸ</button>
               <button class="calc-key" onclick="calcInsert('π')">π</button><button class="calc-key" onclick="calcInsert('e')">e</button><button class="calc-key" onclick="calcInsert('log10(')">log</button><button class="calc-key" onclick="calcInsert('log(')">ln</button><button class="calc-key op" onclick="calcInsert('!')">n!</button>
@@ -1464,11 +1464,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
       </div>
     </section>
 
-    <div id="turnstile-widget" aria-label="Cloudflare security verification" style="position:fixed;right:12px;bottom:12px;z-index:9999;"></div>
-
     <script type="module">
         import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-        import { evaluate as mathEvaluate } from "https://esm.sh/mathjs@13.2.0";
+        import { evaluate as mathEvaluate, parse as mathParse } from "https://esm.sh/mathjs@13.2.0";
 
         const SHEETDB_API = "https://sheetdb.io/api/v1/67pirhj3ffh1w";
         const SUPABASE_URL = "https://junppocxfixbhucjmdvg.supabase.co";
@@ -1810,7 +1808,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
 
 
         // ================= VANH AI CONNECT =================
-        let socialUser = null, socialActiveFriend = null, socialRealtime = null, socialRefreshBusy = false;
+        let socialUser = null, socialActiveFriend = null, socialRealtime = null, socialRefreshBusy = false, socialRefreshQueued = false;
         let socialCurrentTab = 'contacts';
         let socialCurrentProfile = null;
         let socialAdminIds = new Set();
@@ -1838,6 +1836,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
                 document.getElementById('socialTab'+name[0].toUpperCase()+name.slice(1))?.classList.toggle('active', name===tab);
                 document.getElementById('social'+name[0].toUpperCase()+name.slice(1)+'View').hidden = name!==tab;
             });
+            if (socialUser && tab === 'discover') refreshSocialData();
         };
         window.backToContacts = function() {
             socialActiveFriend = null;
@@ -1846,18 +1845,28 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             document.getElementById('socialEmptyState').hidden = false;
         };
         window.refreshSocialData = async function() {
-            if (!socialUser || socialRefreshBusy) return;
+            if (!socialUser) return;
+            if (socialRefreshBusy) { socialRefreshQueued = true; return; }
             socialRefreshBusy = true;
             try {
-                // Khám phá người dùng qua bảng vanh_profiles.
-                // Không phụ thuộc Edge Function list-auth-users hoặc service-role key.
-                const [profilesRes, friendsRes, requestsRes, adminsRes] = await Promise.all([
-                    supabaseClient.from('vanh_profiles').select('id,display_name,avatar_url,public_id').order('display_name',{ascending:true}),
+                // Supabase mặc định chỉ trả tối đa một page; tải tuần tự để không bỏ sót người dùng.
+                const profileRows = [];
+                const pageSize = 500;
+                for (let from = 0; ; from += pageSize) {
+                    const page = await supabaseClient.from('vanh_profiles')
+                        .select('id,display_name,avatar_url,public_id')
+                        .order('display_name',{ascending:true}).range(from, from + pageSize - 1);
+                    if (page.error) throw page.error;
+                    profileRows.push(...(page.data || []));
+                    if (!page.data || page.data.length < pageSize) break;
+                }
+                const [friendsRes, requestsRes, adminsRes] = await Promise.all([
                     supabaseClient.from('vanh_friendships').select('user_low,user_high').or(`user_low.eq.${socialUser.id},user_high.eq.${socialUser.id}`),
                     supabaseClient.from('vanh_friend_requests').select('id,requester_id,addressee_id,status,created_at').eq('addressee_id',socialUser.id).eq('status','pending').order('created_at',{ascending:false}),
                     supabaseClient.from('vanh_admins').select('user_id')
                 ]);
-                for (const r of [profilesRes,friendsRes,requestsRes,adminsRes]) if (r.error) throw r.error;
+                for (const r of [friendsRes,requestsRes,adminsRes]) if (r.error) throw r.error;
+                const profilesRes = {data:profileRows};
                 socialAdminIds = new Set((adminsRes.data || []).map(row => row.user_id));
                 const allProfiles = (profilesRes.data || []).map(profile => ({
                     ...profile,
@@ -1891,7 +1900,10 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
                     const el=document.getElementById(id);
                     if(el) el.innerHTML='<div class="social-empty-list">Không tải được Vanh AI Connect.<br><small>'+detail+'</small><br>Kiểm tra bảng và policy RLS trong Supabase.</div>';
                 });
-            } finally { socialRefreshBusy = false; }
+            } finally {
+                socialRefreshBusy = false;
+                if (socialRefreshQueued) { socialRefreshQueued = false; queueMicrotask(() => refreshSocialData()); }
+            }
         };
         window.sendFriendRequest = async function(targetId, btn) {
             if (!socialUser || targetId===socialUser.id) return;
@@ -2197,39 +2209,49 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             }
         };
 
-        function saveMessageToCurrentSession(userText, aiText, imageBase64, aiImageBase64) {
-            if (activeSessionId === null) {
-                const titleText = userText ? userText : "[Hình ảnh]";
-                const newSession = {
-                    conversationId: crypto.randomUUID(),
-                    cloudId: null,
+        function ensureRequestSession(userText, imageBase64) {
+            let session = activeSessionId === null ? null : currentChatSessions[activeSessionId];
+            if (!session) {
+                const titleText = userText || '[Hình ảnh]';
+                session = {
+                    conversationId: crypto.randomUUID(), cloudId: null,
                     shareSlug: createConversationSlug(),
-                    title: titleText.replace(/\s+/g, ' ').trim().length > 32 ? titleText.replace(/\s+/g, ' ').trim().substring(0, 32) + '…' : titleText.replace(/\s+/g, ' ').trim(),
-                    messages: [
-                        { sender: 'user', text: userText, image: imageBase64 },
-                        { sender: 'ai', text: aiText, image: aiImageBase64 || null }
-                    ]
+                    title: titleText.replace(/\s+/g, ' ').trim().slice(0, 32),
+                    messages: []
                 };
-                currentChatSessions.unshift(newSession);
+                currentChatSessions.unshift(session);
+                currentChatSessions = currentChatSessions.slice(0, 20);
                 activeSessionId = 0;
-            } else {
-                currentChatSessions[activeSessionId].messages.push({ sender: 'user', text: userText, image: imageBase64 });
-                currentChatSessions[activeSessionId].messages.push({ sender: 'ai', text: aiText, image: aiImageBase64 || null });
             }
-
-            if (currentChatSessions.length > 20) currentChatSessions.pop();
-            const savedSession = currentChatSessions[activeSessionId];
-            if (savedSession) savedSession.updated_at = new Date().toISOString();
+            const stableId = session.conversationId || session.cloudId;
+            session.messages.push({sender:'user',text:userText,image:imageBase64||null});
+            session.updated_at = new Date().toISOString();
             localStorage.setItem(getHistoryKey(), JSON.stringify(currentChatSessions));
             loadHistory();
-            if (cloudSyncReady && savedSession) {
-                cloudSaveSession(savedSession)
-                    .then(() => console.info('Đã lưu lịch sử lên Supabase.'))
-                    .catch(err => {
-                        cloudSyncReady = false;
-                        console.error('Không thể lưu lịch sử lên Supabase:', err);
-                        alert('Tin nhắn đã lưu trên thiết bị nhưng chưa lên Supabase: ' + (err?.message || err) + '\nHãy kiểm tra policy RLS của chat_history rồi đăng nhập lại để đồng bộ.');
-                    });
+            return stableId;
+        }
+
+        function saveAssistantReplyToSession(stableId, aiText, aiImageBase64) {
+            const index = currentChatSessions.findIndex(item => (item.conversationId || item.cloudId) === stableId || item.cloudId === stableId);
+            if (index < 0) { console.error('Không tìm thấy cuộc trò chuyện gốc để lưu câu trả lời AI.'); return; }
+            const savedSession = currentChatSessions[index];
+            savedSession.messages.push({sender:'ai',text:aiText,image:aiImageBase64||null});
+            savedSession.updated_at = new Date().toISOString();
+            if (activeSessionId !== null) {
+                const active = currentChatSessions[activeSessionId];
+                const activeId = active?.conversationId || active?.cloudId;
+                if (activeId === stableId) activeSessionId = index;
+                else activeSessionId = active ? currentChatSessions.findIndex(x => (x.conversationId || x.cloudId) === activeId) : null;
+                if (activeSessionId < 0) activeSessionId = null;
+            }
+            localStorage.setItem(getHistoryKey(), JSON.stringify(currentChatSessions));
+            loadHistory();
+            if (cloudSyncReady) {
+                cloudSaveSession(savedSession).catch(err => {
+                    cloudSyncReady = false;
+                    console.error('Không thể lưu lịch sử lên Supabase:', err);
+                    alert('Tin nhắn đã lưu trên thiết bị nhưng chưa lên Supabase: ' + (err?.message || err) + '\nHãy kiểm tra policy RLS của chat_history rồi đăng nhập lại để đồng bộ.');
+                });
             }
         }
 
@@ -2350,149 +2372,18 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             document.getElementById('anyInputFile').click();
         };
 
-        // ================= CLOUDFLARE WORKER: TURNSTILE + GEMINI + QWEN =================
-        const VANH_WORKER_URL = 'https://vanh-ai-worker.tvietanh0601.workers.dev/';
-        const TURNSTILE_SITE_KEY = '0x4AAAAAAGhFwv5bPCFKFNT6';
-        let turnstileWidgetId = null;
-        let turnstileResolve = null;
-        let turnstileReject = null;
-        let turnstileTimer = null;
-
-        async function waitForTurnstile() {
-            const startedAt = Date.now();
-            while (!window.turnstile) {
-                if (Date.now() - startedAt > 15000) {
-                    throw new Error('Không tải được Cloudflare Turnstile. Hãy kiểm tra kết nối mạng hoặc tiện ích chặn quảng cáo.');
-                }
-                await new Promise(resolve => setTimeout(resolve, 100));
-            }
-        }
-
-        async function getTurnstileToken() {
-            await waitForTurnstile();
-            const mount = document.getElementById('turnstile-widget');
-            if (!mount) throw new Error('Không tìm thấy vùng xác minh Turnstile.');
-
-            if (turnstileWidgetId === null) {
-                turnstileWidgetId = window.turnstile.render(mount, {
-                    sitekey: TURNSTILE_SITE_KEY,
-                    execution: 'execute',
-                    appearance: 'interaction-only',
-                    callback: token => {
-                        if (turnstileTimer) clearTimeout(turnstileTimer);
-                        turnstileTimer = null;
-                        const resolve = turnstileResolve;
-                        turnstileResolve = null;
-                        turnstileReject = null;
-                        if (resolve) resolve(token);
-                    },
-                    'error-callback': code => {
-                        if (turnstileTimer) clearTimeout(turnstileTimer);
-                        turnstileTimer = null;
-                        const reject = turnstileReject;
-                        turnstileResolve = null;
-                        turnstileReject = null;
-                        if (reject) reject(new Error('Turnstile gặp lỗi (' + (code || 'unknown') + '). Hãy thử gửi lại.'));
-                    },
-                    'expired-callback': () => {
-                        if (turnstileTimer) clearTimeout(turnstileTimer);
-                        turnstileTimer = null;
-                        const reject = turnstileReject;
-                        turnstileResolve = null;
-                        turnstileReject = null;
-                        if (reject) reject(new Error('Mã xác minh đã hết hạn. Hãy gửi lại tin nhắn.'));
-                    }
-                });
-            }
-
-            return new Promise((resolve, reject) => {
-                turnstileResolve = resolve;
-                turnstileReject = reject;
-                turnstileTimer = setTimeout(() => {
-                    turnstileResolve = null;
-                    turnstileReject = null;
-                    reject(new Error('Xác minh bảo mật mất quá nhiều thời gian. Hãy thử gửi lại.'));
-                }, 120000);
-                try {
-                    window.turnstile.execute(turnstileWidgetId);
-                } catch (error) {
-                    if (turnstileTimer) clearTimeout(turnstileTimer);
-                    turnstileTimer = null;
-                    turnstileResolve = null;
-                    turnstileReject = null;
-                    reject(error);
-                }
-            });
-        }
-
-        function resetTurnstile() {
-            if (turnstileTimer) clearTimeout(turnstileTimer);
-            turnstileTimer = null;
-            turnstileResolve = null;
-            turnstileReject = null;
-            if (turnstileWidgetId !== null && window.turnstile) {
-                try { window.turnstile.reset(turnstileWidgetId); } catch (error) { console.warn('Turnstile reset:', error); }
-            }
-        }
-
-        async function callVanhWorker(payload) {
-            try {
-                const turnstileToken = await getTurnstileToken();
-                const response = await fetch(VANH_WORKER_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ ...payload, turnstileToken })
-                });
-                const data = await response.json().catch(() => ({}));
-                if (!response.ok || data?.error) {
-                    throw new Error(data?.details || data?.error || ('Cloudflare Worker trả về lỗi HTTP ' + response.status));
-                }
-                const answer = typeof data.response === 'string' ? data.response.trim() : '';
-                if (!answer) throw new Error('Cloudflare Worker không trả về nội dung văn bản.');
-                return answer;
-            } catch (error) {
-                if (error instanceof TypeError) {
-                    throw new Error('Không kết nối được Cloudflare AI Worker. Kiểm tra Worker đã Deploy và địa chỉ API. Chi tiết: ' + (error?.message || error));
-                }
-                throw error;
-            } finally {
-                // Turnstile tokens are single-use. Reset the widget for the next protected request.
-                resetTurnstile();
-            }
-        }
-
-        function buildCloudflareMessages(promptText) {
-            const session = activeSessionId !== null ? currentChatSessions[activeSessionId] : null;
-            const messages = (session?.messages || []).slice(-10)
-                .filter(item => item && (item.sender === 'user' || item.sender === 'ai') && item.text)
-                .map(item => ({
-                    role: item.sender === 'ai' ? 'assistant' : 'user',
-                    content: String(item.text).slice(0, 6000)
-                }));
-            messages.push({ role: 'user', content: String(promptText || '').slice(0, 8000) });
-            return messages;
-        }
-
-        async function askCloudflare(promptText) {
-            return callVanhWorker({ messages: buildCloudflareMessages(promptText) });
-        }
-
-        async function askCloudflareWithImage(dataUrl, userPrompt) {
+        // Ảnh được gửi an toàn tới Cloudflare Worker; không gọi Gemini trực tiếp từ trình duyệt.
+        function imageDataForWorker(dataUrl) {
             if (!dataUrl || !dataUrl.includes(',')) {
                 throw new Error('Ảnh đính kèm không hợp lệ. Hãy thử gửi lại ảnh.');
             }
             const mimeType = dataUrl.slice(dataUrl.indexOf(':') + 1, dataUrl.indexOf(';')) || 'image/jpeg';
-            const base64Data = dataUrl.split(',')[1];
-            if (!base64Data) throw new Error('Không đọc được dữ liệu ảnh.');
-            if (!/^image\/(png|jpeg|webp|gif)$/i.test(mimeType)) {
-                throw new Error('Định dạng ảnh chưa được hỗ trợ. Hãy dùng PNG, JPG, WEBP hoặc GIF.');
+            const data = dataUrl.split(',')[1];
+            if (!data || !/^image\/(png|jpeg|webp|gif)$/i.test(mimeType)) {
+                throw new Error('Định dạng ảnh chưa được hỗ trợ.');
             }
-            const prompt = String(userPrompt || 'Hãy mô tả và phân tích nội dung hình ảnh này.').slice(0, 8000);
-            return callVanhWorker({
-                messages: buildCloudflareMessages(prompt),
-                image: { mimeType, data: base64Data },
-                imagePrompt: prompt
-            });
+            if (data.length > 11000000) throw new Error('Ảnh quá lớn. Hãy chọn ảnh nhỏ hơn.');
+            return { mimeType, data };
         }
 
         // ================= OLLAMA LOCAL: ƯU TIÊN TỐC ĐỘ =================
@@ -2534,6 +2425,50 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             }
         }
 
+        // ================= CLOUDFLARE AI: QWEN CLOUD =================
+        async function askCloudflare(promptText, imageDataUrl = null) {
+            const session = activeSessionId !== null ? currentChatSessions[activeSessionId] : null;
+            const messages = (session?.messages || []).slice(-10)
+                .filter(item => item && (item.sender === 'user' || item.sender === 'ai') && item.text)
+                .map(item => ({
+                    role: item.sender === 'ai' ? 'assistant' : 'user',
+                    content: String(item.text).slice(0, 6000)
+                }));
+            messages.push({ role: 'user', content: String(promptText || '').slice(0, 8000) });
+
+            // Cloud AI chỉ dành cho tài khoản đã đăng nhập; JWT được Worker xác minh với Supabase.
+            const authSession = await getSupabaseSession();
+            if (!authSession?.access_token) {
+                throw new Error('Bạn cần đăng nhập Google để sử dụng AI đám mây. Ollama trên máy vẫn có thể dùng mà không cần đăng nhập.');
+            }
+
+            const payload = { messages };
+            if (imageDataUrl) payload.image = imageDataForWorker(imageDataUrl);
+            if (imageDataUrl) payload.imagePrompt = String(promptText || '').slice(0, 2000);
+
+            let response;
+            try {
+                response = await fetch('https://vanh-ai-worker.tvietanh0601.workers.dev/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + authSession.access_token
+                    },
+                    body: JSON.stringify(payload)
+                });
+            } catch (error) {
+                throw new Error('Không kết nối được Cloudflare AI Worker. Kiểm tra Worker đã Deploy và địa chỉ API. Chi tiết: ' + (error?.message || error));
+            }
+
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok || data?.error) {
+                throw new Error(data?.error || ('Cloudflare Worker trả về lỗi HTTP ' + response.status));
+            }
+            const answer = typeof data?.response === 'string' ? data.response.trim() : '';
+            if (!answer) throw new Error('Cloudflare đã phản hồi nhưng không có nội dung văn bản.');
+            return answer;
+        }
+
         window.sendMessage = async function() {
             const inputField = document.getElementById('userInput');
             const text = inputField.value.trim();
@@ -2543,6 +2478,10 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             const promptText = attachedFileText ? (text + (text ? '\n\n' : '') + 'Nội dung tài liệu ' + attachedFileName + ':\n' + attachedFileText) : text;
 
             if (!text && !attachedImg && !attachedFileText) return;
+
+            // Gắn lượt hỏi vào một ID cuộc trò chuyện cố định trước khi gọi AI.
+            // Cloud sync có thể sắp xếp lại lịch sử trong lúc AI đang trả lời; không dùng index cũ.
+            const requestSessionId = ensureRequestSession(promptText || text, attachedImg);
 
             document.getElementById('welcome-wrap').style.display = 'none';
             document.getElementById('welcome-msg').style.display = 'none';
@@ -2596,18 +2535,18 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             try {
                 if (attachedImg) {
                     const status = document.querySelector(`#${loadingId} .typewriter-content`);
-                    if (status) status.innerHTML = '<span style="color:#9c94ff">Đang phân tích hình ảnh</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
-                    aiReply = await askCloudflareWithImage(attachedImg, text);
+                    if (status) status.innerHTML = '<span style="color:#9c94ff">Đang gửi ảnh an toàn tới Vanh AI...</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
+                    aiReply = await askCloudflare(text || 'Hãy mô tả và phân tích nội dung hình ảnh này.', attachedImg);
                 } else {
                     // Ưu tiên Ollama trên máy để có độ trễ thấp. Nếu PC tắt hoặc Ollama
                     // không truy cập được, tự động dùng Cloudflare để người dùng vẫn chat được.
                     const status = document.querySelector(`#${loadingId} .typewriter-content`);
                     try {
-                        if (status) status.innerHTML = '<span style="color:#9c94ff">đang suy nghĩ</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
+                        if (status) status.innerHTML = '<span style="color:#9c94ff">Đang kết nối Ollama trên máy...</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
                         aiReply = await askOllamaLocal(promptText || text);
                     } catch (localError) {
-                        console.info('đang suy nghĩ:', localError?.message || localError);
-                        if (status) status.innerHTML = '<span style="color:#9c94ff">đang suy nghĩ</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
+                        console.info('Ollama không khả dụng, tự chuyển sang Qwen Cloud:', localError?.message || localError);
+                        if (status) status.innerHTML = '<span style="color:#9c94ff">Ollama không khả dụng. Đang chuyển sang Qwen Cloud...</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
                         aiReply = await askCloudflare(promptText || text);
                     }
                 }
@@ -2638,7 +2577,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
                 }
             }
 
-            saveMessageToCurrentSession(promptText, aiReply, attachedImg);
+            saveAssistantReplyToSession(requestSessionId, aiReply);
 
             if (window.renderMathInElement) {
                 renderMathInElement(chatMsgs, {
@@ -2736,10 +2675,21 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
         window.openMathStudio = function(){const el=document.getElementById('mathStudio');el.classList.add('open');el.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';resizeGeometryCanvas();};
         window.closeMathStudio = function(){const el=document.getElementById('mathStudio');el.classList.remove('open');el.setAttribute('aria-hidden','true');document.body.style.overflow='';};
         window.switchMathPane = function(name,btn){document.querySelectorAll('.math-tab').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.math-pane').forEach(x=>x.classList.toggle('active',x.id==='mathPane-'+name));if(name==='writeboard')setTimeout(resizeGeometryCanvas,30);};
-        window.calcInsert = function(v){const el=document.getElementById('calcDisplay');const a=el.selectionStart??el.value.length,b=el.selectionEnd??el.value.length;el.value=el.value.slice(0,a)+v+el.value.slice(b);el.focus();el.setSelectionRange(a+v.length,a+v.length);};
-        window.calcBackspace = function(){const el=document.getElementById('calcDisplay');const a=el.selectionStart??el.value.length,b=el.selectionEnd??el.value.length;if(a===b&&a>0)el.value=el.value.slice(0,a-1)+el.value.slice(b);else el.value=el.value.slice(0,a)+el.value.slice(b);el.focus();};
-        window.calcClear = function(){document.getElementById('calcDisplay').value='';document.getElementById('calcResult').textContent='Kết quả sẽ hiện ở đây';};
-        window.calculateMath = function(){const el=document.getElementById('calcDisplay'),out=document.getElementById('calcResult');try{const expr=el.value.trim();if(!expr) return;const result=mathEvaluate(expr);out.textContent='= '+(typeof result==='number'?Number(result.toPrecision(12)).toString():String(result));}catch(e){out.textContent='Biểu thức chưa hợp lệ';}};
+        window.updateCalcPreview = function(){
+          const el=document.getElementById('calcDisplay'), preview=document.getElementById('calcLatexPreview');
+          if(!el||!preview)return;
+          const expr=el.value.trim();
+          if(!expr){preview.textContent='Xem trước công thức bằng KaTeX';return;}
+          try{
+            const tex=mathParse(expr).toTex({parenthesis:'keep',implicit:'show'});
+            if(window.katex) window.katex.render(tex,preview,{throwOnError:false,displayMode:true});
+            else preview.textContent=expr;
+          }catch(_){preview.textContent=expr;}
+        };
+        window.calcInsert = function(v){const el=document.getElementById('calcDisplay');const a=el.selectionStart??el.value.length,b=el.selectionEnd??el.value.length;el.value=el.value.slice(0,a)+v+el.value.slice(b);el.focus();el.setSelectionRange(a+v.length,a+v.length);updateCalcPreview();};
+        window.calcBackspace = function(){const el=document.getElementById('calcDisplay');const a=el.selectionStart??el.value.length,b=el.selectionEnd??el.value.length;if(a===b&&a>0)el.value=el.value.slice(0,a-1)+el.value.slice(b);else el.value=el.value.slice(0,a)+el.value.slice(b);el.focus();updateCalcPreview();};
+        window.calcClear = function(){document.getElementById('calcDisplay').value='';document.getElementById('calcResult').textContent='Kết quả sẽ hiện ở đây';updateCalcPreview();};
+        window.calculateMath = function(){const el=document.getElementById('calcDisplay'),out=document.getElementById('calcResult');try{const expr=el.value.trim();if(!expr) return;const result=mathEvaluate(expr);const value=typeof result==='number'?Number(result.toPrecision(12)).toString():String(result);if(window.katex)window.katex.render('= '+value,out,{throwOnError:false,displayMode:true});else out.textContent='= '+value;}catch(e){out.textContent='Biểu thức chưa hợp lệ';}};
 
         let boardTool='select', boardPoints=[], boardShapes=[], boardUndo=[], boardCanvas=null, boardCtx=null, boardDragStart=null, boardPreviewPoint=null, boardPointerDown=false;
         function boardSave(){boardUndo.push(JSON.stringify(boardShapes));if(boardUndo.length>40)boardUndo.shift();}
@@ -2795,7 +2745,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
         window.undoBoard=function(){if(boardUndo.length){boardShapes=JSON.parse(boardUndo.pop());boardRender();}};
         window.clearBoard=function(){boardSave();boardShapes=[];boardPoints=[];boardDragStart=null;boardPreviewPoint=null;boardPointerDown=false;boardRender();document.getElementById('angleReadout').textContent='Đã xóa bảng vẽ.';};
         window.askGeometryAI=function(){const prompt=document.getElementById('geometryPrompt').value.trim();if(!prompt){alert('Nhập yêu cầu hình học trước nhé.');return;}if(!boardCanvas)return;const image=boardCanvas.toDataURL('image/png');currentAttachedImage=image;document.getElementById('userInput').value='Hãy phân tích hình vẽ hình học đính kèm và giải yêu cầu sau từng bước: '+prompt+'\nHãy đọc các ký hiệu và số đo nhìn thấy được; nếu dữ kiện chưa đủ, hãy nói rõ.';closeMathStudio();window.sendMessage();};
-        document.addEventListener('DOMContentLoaded',()=>{initBoard();});
+        document.addEventListener('DOMContentLoaded',()=>{initBoard();updateCalcPreview();});
         window.addEventListener('resize',()=>{if(document.getElementById('mathStudio')?.classList.contains('open'))resizeGeometryCanvas();});
 
     </script>

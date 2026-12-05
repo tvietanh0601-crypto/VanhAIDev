@@ -27,6 +27,7 @@
     <!-- Thư viện Marked.js để dịch Markdown -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://accounts.google.com/gsi/client" async></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 
     <!-- Thư viện KaTeX để render công thức toán học -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
@@ -1463,14 +1464,12 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
       </div>
     </section>
 
+    <div id="turnstile-widget" aria-label="Cloudflare security verification" style="position:fixed;right:12px;bottom:12px;z-index:9999;"></div>
+
     <script type="module">
-        import { GoogleGenAI } from "https://esm.run/@google/genai";
         import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         import { evaluate as mathEvaluate } from "https://esm.sh/mathjs@13.2.0";
 
-        const p1 = "AQ.Ab8RN6IY-oy0TJ";
-        const p2 = "8e8r2fwLSI-TsbKX8HaIYvru_cvhg-N38Yvg";
-        const GEMINI_API_KEY = p1 + p2;
         const SHEETDB_API = "https://sheetdb.io/api/v1/67pirhj3ffh1w";
         const SUPABASE_URL = "https://junppocxfixbhucjmdvg.supabase.co";
         const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_P6upIRZoUWTWnwU12KPv6Q_B8OSH2Yp";
@@ -1733,7 +1732,6 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
         window.syncVanhAIHistory = syncHistoryFromCloud;
 
         
-        const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
         let currentAttachedImage = null;
         let currentAttachedFileText = '';
 
@@ -2352,50 +2350,149 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             document.getElementById('anyInputFile').click();
         };
 
-        // ================= GEMINI FLASH: PHÂN TÍCH ẢNH =================
-        async function analyzeImageWithGemini(dataUrl, userPrompt) {
+        // ================= CLOUDFLARE WORKER: TURNSTILE + GEMINI + QWEN =================
+        const VANH_WORKER_URL = 'https://vanh-ai-worker.tvietanh0601.workers.dev/';
+        const TURNSTILE_SITE_KEY = '0x4AAAAAAGhFwv5bPCFKFNT6';
+        let turnstileWidgetId = null;
+        let turnstileResolve = null;
+        let turnstileReject = null;
+        let turnstileTimer = null;
+
+        async function waitForTurnstile() {
+            const startedAt = Date.now();
+            while (!window.turnstile) {
+                if (Date.now() - startedAt > 15000) {
+                    throw new Error('Không tải được Cloudflare Turnstile. Hãy kiểm tra kết nối mạng hoặc tiện ích chặn quảng cáo.');
+                }
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+        }
+
+        async function getTurnstileToken() {
+            await waitForTurnstile();
+            const mount = document.getElementById('turnstile-widget');
+            if (!mount) throw new Error('Không tìm thấy vùng xác minh Turnstile.');
+
+            if (turnstileWidgetId === null) {
+                turnstileWidgetId = window.turnstile.render(mount, {
+                    sitekey: TURNSTILE_SITE_KEY,
+                    execution: 'execute',
+                    appearance: 'interaction-only',
+                    callback: token => {
+                        if (turnstileTimer) clearTimeout(turnstileTimer);
+                        turnstileTimer = null;
+                        const resolve = turnstileResolve;
+                        turnstileResolve = null;
+                        turnstileReject = null;
+                        if (resolve) resolve(token);
+                    },
+                    'error-callback': code => {
+                        if (turnstileTimer) clearTimeout(turnstileTimer);
+                        turnstileTimer = null;
+                        const reject = turnstileReject;
+                        turnstileResolve = null;
+                        turnstileReject = null;
+                        if (reject) reject(new Error('Turnstile gặp lỗi (' + (code || 'unknown') + '). Hãy thử gửi lại.'));
+                    },
+                    'expired-callback': () => {
+                        if (turnstileTimer) clearTimeout(turnstileTimer);
+                        turnstileTimer = null;
+                        const reject = turnstileReject;
+                        turnstileResolve = null;
+                        turnstileReject = null;
+                        if (reject) reject(new Error('Mã xác minh đã hết hạn. Hãy gửi lại tin nhắn.'));
+                    }
+                });
+            }
+
+            return new Promise((resolve, reject) => {
+                turnstileResolve = resolve;
+                turnstileReject = reject;
+                turnstileTimer = setTimeout(() => {
+                    turnstileResolve = null;
+                    turnstileReject = null;
+                    reject(new Error('Xác minh bảo mật mất quá nhiều thời gian. Hãy thử gửi lại.'));
+                }, 120000);
+                try {
+                    window.turnstile.execute(turnstileWidgetId);
+                } catch (error) {
+                    if (turnstileTimer) clearTimeout(turnstileTimer);
+                    turnstileTimer = null;
+                    turnstileResolve = null;
+                    turnstileReject = null;
+                    reject(error);
+                }
+            });
+        }
+
+        function resetTurnstile() {
+            if (turnstileTimer) clearTimeout(turnstileTimer);
+            turnstileTimer = null;
+            turnstileResolve = null;
+            turnstileReject = null;
+            if (turnstileWidgetId !== null && window.turnstile) {
+                try { window.turnstile.reset(turnstileWidgetId); } catch (error) { console.warn('Turnstile reset:', error); }
+            }
+        }
+
+        async function callVanhWorker(payload) {
+            try {
+                const turnstileToken = await getTurnstileToken();
+                const response = await fetch(VANH_WORKER_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...payload, turnstileToken })
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok || data?.error) {
+                    throw new Error(data?.details || data?.error || ('Cloudflare Worker trả về lỗi HTTP ' + response.status));
+                }
+                const answer = typeof data.response === 'string' ? data.response.trim() : '';
+                if (!answer) throw new Error('Cloudflare Worker không trả về nội dung văn bản.');
+                return answer;
+            } catch (error) {
+                if (error instanceof TypeError) {
+                    throw new Error('Không kết nối được Cloudflare AI Worker. Kiểm tra Worker đã Deploy và địa chỉ API. Chi tiết: ' + (error?.message || error));
+                }
+                throw error;
+            } finally {
+                // Turnstile tokens are single-use. Reset the widget for the next protected request.
+                resetTurnstile();
+            }
+        }
+
+        function buildCloudflareMessages(promptText) {
+            const session = activeSessionId !== null ? currentChatSessions[activeSessionId] : null;
+            const messages = (session?.messages || []).slice(-10)
+                .filter(item => item && (item.sender === 'user' || item.sender === 'ai') && item.text)
+                .map(item => ({
+                    role: item.sender === 'ai' ? 'assistant' : 'user',
+                    content: String(item.text).slice(0, 6000)
+                }));
+            messages.push({ role: 'user', content: String(promptText || '').slice(0, 8000) });
+            return messages;
+        }
+
+        async function askCloudflare(promptText) {
+            return callVanhWorker({ messages: buildCloudflareMessages(promptText) });
+        }
+
+        async function askCloudflareWithImage(dataUrl, userPrompt) {
             if (!dataUrl || !dataUrl.includes(',')) {
                 throw new Error('Ảnh đính kèm không hợp lệ. Hãy thử gửi lại ảnh.');
             }
             const mimeType = dataUrl.slice(dataUrl.indexOf(':') + 1, dataUrl.indexOf(';')) || 'image/jpeg';
             const base64Data = dataUrl.split(',')[1];
             if (!base64Data) throw new Error('Không đọc được dữ liệu ảnh.');
-
-            const instruction = [
-                'Bạn là bộ phận thị giác của Vanh AI.',
-                'Hãy quan sát kỹ hình ảnh và chuyển những thông tin nhìn thấy thành mô tả văn bản rõ ràng, chính xác để một AI khác có thể phân tích tiếp.',
-                'Nếu ảnh có chữ, hãy chép lại chữ đọc được. Nếu là bài tập, giữ nguyên đề bài, số liệu, ký hiệu và yêu cầu. Nếu là biểu đồ/bảng, mô tả cấu trúc và dữ liệu. Không tự bịa chi tiết không nhìn thấy.',
-                'Chỉ trả về phần mô tả và nội dung trích xuất từ ảnh, không trả lời thay cho câu hỏi cuối cùng của người dùng.',
-                'Yêu cầu của người dùng: ' + (userPrompt || 'Hãy mô tả và phân tích nội dung hình ảnh này.')
-            ].join('\n');
-
-            let response;
-            try {
-                response = await ai.models.generateContent({
-                    model: 'gemini-3.6-flash',
-                    contents: [{
-                        role: 'user',
-                        parts: [
-                            { text: instruction },
-                            { inlineData: { mimeType, data: base64Data } }
-                        ]
-                    }]
-                });
-            } catch (error) {
-                throw new Error('Gemini Flash không phân tích được ảnh: ' + (error?.message || error));
+            if (!/^image\/(png|jpeg|webp|gif)$/i.test(mimeType)) {
+                throw new Error('Định dạng ảnh chưa được hỗ trợ. Hãy dùng PNG, JPG, WEBP hoặc GIF.');
             }
-
-            let imageText = '';
-            try { imageText = response?.text || ''; } catch (_) {}
-            if (!imageText && response?.candidates?.[0]?.content?.parts) {
-                imageText = response.candidates[0].content.parts
-                    .filter(part => typeof part.text === 'string' && !part.thought)
-                    .map(part => part.text).join('\n').trim();
-            }
-            if (!imageText.trim()) {
-                throw new Error('Gemini Flash đã nhận ảnh nhưng không trả về nội dung phân tích.');
-            }
-            return imageText.trim();
+            const prompt = String(userPrompt || 'Hãy mô tả và phân tích nội dung hình ảnh này.').slice(0, 8000);
+            return callVanhWorker({
+                messages: buildCloudflareMessages(prompt),
+                image: { mimeType, data: base64Data },
+                imagePrompt: prompt
+            });
         }
 
         // ================= OLLAMA LOCAL: ƯU TIÊN TỐC ĐỘ =================
@@ -2435,64 +2532,6 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             } finally {
                 clearTimeout(timeout);
             }
-        }
-
-        // ================= CLOUDFLARE AI: QWEN CLOUD =================
-        async function askCloudflare(promptText) {
-            const session = activeSessionId !== null ? currentChatSessions[activeSessionId] : null;
-            const messages = (session?.messages || []).slice(-10)
-                .filter(item => item && (item.sender === 'user' || item.sender === 'ai') && item.text)
-                .map(item => ({
-                    role: item.sender === 'ai' ? 'assistant' : 'user',
-                    content: String(item.text).slice(0, 6000)
-                }));
-            messages.push({ role: 'user', content: String(promptText || '').slice(0, 8000) });
-
-            let response;
-            try {
-                response = await fetch('https://vanh-ai-worker.tvietanh0601.workers.dev/', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ messages })
-                });
-            } catch (error) {
-                throw new Error('Không kết nối được Cloudflare AI Worker. Kiểm tra Worker đã Deploy và địa chỉ API. Chi tiết: ' + (error?.message || error));
-            }
-
-            const data = await response.json().catch(() => ({}));
-            if (!response.ok || data?.error) {
-                throw new Error(data?.details || data?.error || ('Cloudflare Worker trả về lỗi HTTP ' + response.status));
-            }
-
-            // Cloudflare Workers AI có thể trả văn bản ở nhiều dạng JSON khác nhau.
-            const extractText = (value, depth = 0) => {
-                if (typeof value === 'string') return value.trim();
-                if (!value || typeof value !== 'object' || depth > 6) return '';
-                if (Array.isArray(value)) {
-                    for (const item of value) {
-                        const found = extractText(item, depth + 1);
-                        if (found) return found;
-                    }
-                    return '';
-                }
-                const preferredKeys = [
-                    'response', 'output_text', 'generated_text', 'text', 'content',
-                    'answer', 'completion', 'message', 'result', 'output', 'choices'
-                ];
-                for (const key of preferredKeys) {
-                    if (value[key] !== undefined && value[key] !== null) {
-                        const found = extractText(value[key], depth + 1);
-                        if (found) return found;
-                    }
-                }
-                return '';
-            };
-            const answer = extractText(data);
-            if (!answer) {
-                const preview = JSON.stringify(data).slice(0, 700);
-                throw new Error('Cloudflare đã phản hồi nhưng không tìm thấy văn bản. Dữ liệu nhận được: ' + preview);
-            }
-            return answer;
         }
 
         window.sendMessage = async function() {
@@ -2557,16 +2596,8 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             try {
                 if (attachedImg) {
                     const status = document.querySelector(`#${loadingId} .typewriter-content`);
-                    if (status) status.innerHTML = '<span style="color:#9c94ff">Gemini Flash đang đọc và phân tích ảnh...</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
-                    const imageAnalysis = await analyzeImageWithGemini(attachedImg, text);
-                    if (status) status.innerHTML = '<span style="color:#9c94ff">Gemini đã đọc ảnh. Qwen Cloud đang phân tích và trả lời...</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
-                    const qwenPrompt = [
-                        text ? 'Yêu cầu của người dùng: ' + text : 'Người dùng gửi ảnh và muốn bạn phân tích nội dung.',
-                        'Nội dung hình ảnh do Gemini Flash quan sát và chuyển thành văn bản:',
-                        imageAnalysis,
-                        'Hãy tự phân tích nội dung trên, giải quyết yêu cầu của người dùng và đưa ra câu trả lời hoàn chỉnh. Không cần nhắc đến quy trình chuyển ảnh thành văn bản.'
-                    ].join('\n\n');
-                    aiReply = await askCloudflare(qwenPrompt);
+                    if (status) status.innerHTML = '<span style="color:#9c94ff">Đang xác minh bảo mật, Gemini Flash đọc ảnh và Qwen Cloud xử lý...</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
+                    aiReply = await askCloudflareWithImage(attachedImg, text);
                 } else {
                     // Ưu tiên Ollama trên máy để có độ trễ thấp. Nếu PC tắt hoặc Ollama
                     // không truy cập được, tự động dùng Cloudflare để người dùng vẫn chat được.

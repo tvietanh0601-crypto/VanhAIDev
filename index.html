@@ -19,7 +19,7 @@
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/html-hint.min.js"></script>
-    <title>Vanh AI Dev</title>
+    <title>Vanh AI Desktop</title>
 <link rel="icon" type="image/jpeg" href="https://p19-flow-image-sign.ibyteimg.com/tos-mya-i-3rsxbfecgb/rc_gen_image/a58dffa89225417b94c3be8a2df0ab27.jpeg~tplv-0es2k971ck-downsize_wm_1_5_marc_b_3:RGwwMjExTkExRG8xMUFlVERLb0o=.png?rcl=202610251353401A4AEC40C254B1023401&rk3s=8e244e95&rrcfp=755f3169&x-expires=2108267638&x-signature=M8CKDbKCdtDmn5R3wZB5%2F3d3oPI%3D">
     
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -54,6 +54,54 @@
             height: 100vh;
             display: flex;
             overflow: hidden;
+        }
+
+        /* --- ADMIN WELCOME TOAST --- */
+        #admin-welcome-toast {
+            position: fixed;
+            top: 22px;
+            left: 50%;
+            transform: translate(-50%, -18px) scale(.98);
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: max-content;
+            max-width: calc(100vw - 28px);
+            padding: 13px 20px;
+            border: 1px solid rgba(67, 210, 255, .48);
+            border-radius: 15px;
+            color: #eaf8ff;
+            background: linear-gradient(135deg, rgba(5, 25, 49, .97), rgba(10, 57, 91, .96));
+            box-shadow: 0 12px 42px rgba(0, 0, 0, .38), 0 0 26px rgba(0, 190, 255, .18), inset 0 0 18px rgba(45, 180, 255, .08);
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: .15px;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity .35s ease, transform .35s ease, visibility .35s ease;
+            backdrop-filter: blur(14px);
+        }
+        #admin-welcome-toast.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, 0) scale(1);
+        }
+        #admin-welcome-toast .admin-welcome-icon {
+            display: grid;
+            place-items: center;
+            flex: 0 0 30px;
+            width: 30px;
+            height: 30px;
+            border-radius: 10px;
+            color: #fff;
+            background: linear-gradient(135deg, #168de0, #6655df);
+            box-shadow: 0 0 18px rgba(38, 173, 255, .38);
+            font-size: 16px;
+        }
+        @media (max-width: 480px) {
+            #admin-welcome-toast { top: 12px; padding: 11px 14px; font-size: 12px; }
         }
 
         /* --- MÀN HÌNH INTRO --- */
@@ -1214,6 +1262,10 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
         <div class="intro-title">Vanh AI Dev</div>
         <div class="intro-dot"></div>
     </div>
+    <div id="admin-welcome-toast" role="status" aria-live="polite">
+        <span class="admin-welcome-icon">✦</span>
+        <span>Chào mừng ADMIN - Trần Việt Anh</span>
+    </div>
 
     <!-- Màn hình Đăng nhập -->
     <div id="auth-screen" style="display: none;">
@@ -2076,6 +2128,28 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             }
         });
 
+        const VANH_PAGE_STARTED_AT = Date.now();
+        let adminWelcomeTimer = null;
+        async function showAdminWelcomeAfterIntro(user) {
+            const email = String(user?.email || '').trim().toLowerCase();
+            if (email !== 'tvietanh0601@gmail.com' || window.__adminWelcomeShownForSession) return;
+            window.__adminWelcomeShownForSession = true;
+
+            // Intro ends after 3.2s + 0.45s fade-out. If the app takes longer to load,
+            // show the greeting immediately after the app is ready.
+            const introEndAt = VANH_PAGE_STARTED_AT + 3700;
+            const waitMs = Math.max(0, introEndAt - Date.now());
+            if (waitMs) await new Promise(resolve => setTimeout(resolve, waitMs));
+
+            const toast = document.getElementById('admin-welcome-toast');
+            if (!toast) return;
+            toast.classList.add('visible');
+            if (adminWelcomeTimer) clearTimeout(adminWelcomeTimer);
+            adminWelcomeTimer = setTimeout(() => {
+                toast.classList.remove('visible');
+            }, 5000);
+        }
+
         async function openApp(username) {
             const googleName = localStorage.getItem('vanh_ai_google_name');
             const googlePicture = localStorage.getItem('vanh_ai_google_picture');
@@ -2094,6 +2168,12 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             loadHistory();
             await syncHistoryFromCloud();
             await initSocialConnect();
+            try {
+                const { data: { user } } = await supabaseClient.auth.getUser();
+                await showAdminWelcomeAfterIntro(user);
+            } catch (error) {
+                console.warn('Không thể kiểm tra tài khoản để hiển thị lời chào admin:', error);
+            }
         }
 
         window.handleLogout = async function() {

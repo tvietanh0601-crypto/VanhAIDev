@@ -2596,18 +2596,18 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
             try {
                 if (attachedImg) {
                     const status = document.querySelector(`#${loadingId} .typewriter-content`);
-                    if (status) status.innerHTML = '<span style="color:#9c94ff">Đang xác minh bảo mật, Gemini Flash đọc ảnh và Qwen Cloud xử lý...</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
+                    if (status) status.innerHTML = '<span style="color:#9c94ff">Đang phân tích hình ảnh</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
                     aiReply = await askCloudflareWithImage(attachedImg, text);
                 } else {
                     // Ưu tiên Ollama trên máy để có độ trễ thấp. Nếu PC tắt hoặc Ollama
                     // không truy cập được, tự động dùng Cloudflare để người dùng vẫn chat được.
                     const status = document.querySelector(`#${loadingId} .typewriter-content`);
                     try {
-                        if (status) status.innerHTML = '<span style="color:#9c94ff">Đang kết nối Ollama trên máy...</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
+                        if (status) status.innerHTML = '<span style="color:#9c94ff">đang suy nghĩ</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
                         aiReply = await askOllamaLocal(promptText || text);
                     } catch (localError) {
-                        console.info('Ollama không khả dụng, tự chuyển sang Qwen Cloud:', localError?.message || localError);
-                        if (status) status.innerHTML = '<span style="color:#9c94ff">Ollama không khả dụng. Đang chuyển sang Qwen Cloud...</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
+                        console.info('đang suy nghĩ:', localError?.message || localError);
+                        if (status) status.innerHTML = '<span style="color:#9c94ff">đang suy nghĩ</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
                         aiReply = await askCloudflare(promptText || text);
                     }
                 }

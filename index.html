@@ -131,7 +131,7 @@
                     </div>
                     <button class="math-launch" type="button" onclick="openMathStudio()">∠ Toán học</button>
                     <button class="code-launch" type="button" onclick="openCodePlace()">&lt;/&gt; Code Place</button>
-                    <div class="model-pill" title="Tự động: Qwen Cloud cho văn bản, Gemini Flash phân tích ảnh"><i></i><span style="color:#aeb7ca">Auto · Qwen Cloud</span></div>
+                    <div class="model-pill" title="Mọi tin nhắn đều được xử lý qua Cloudflare Worker"><i></i><span style="color:#aeb7ca">Cloudflare Worker</span></div>
                     <button class="topbar-icon" title="Giao diện">◐</button>
                     <button class="topbar-icon" title="Thông tin">ⓘ</button>
                 </div>
@@ -1255,45 +1255,6 @@
             return { mimeType, data };
         }
 
-        // ================= OLLAMA LOCAL: ƯU TIÊN TỐC ĐỘ =================
-        // Khi máy tính bật và Ollama đang chạy, văn bản được xử lý trực tiếp trên máy.
-        // Nếu máy tắt/Ollama không truy cập được, tự động chuyển sang Qwen Cloud.
-        async function askOllamaLocal(promptText) {
-            const session = activeSessionId !== null ? currentChatSessions[activeSessionId] : null;
-            const messages = (session?.messages || []).slice(-10)
-                .filter(item => item && (item.sender === 'user' || item.sender === 'ai') && item.text)
-                .map(item => ({
-                    role: item.sender === 'ai' ? 'assistant' : 'user',
-                    content: String(item.text).slice(0, 6000)
-                }));
-            messages.push({ role: 'user', content: String(promptText || '').slice(0, 8000) });
-
-            const controller = new AbortController();
-            const timeout = setTimeout(() => controller.abort(), 4500);
-            try {
-                const response = await fetch('http://localhost:11434/api/chat', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        model: 'qwen2.5:1.5b',
-                        messages,
-                        stream: false,
-                        options: { temperature: 0.6 }
-                    }),
-                    signal: controller.signal
-                });
-                if (!response.ok) throw new Error('Ollama HTTP ' + response.status);
-                const data = await response.json();
-                const answer = data?.message?.content || data?.response || '';
-                if (typeof answer !== 'string' || !answer.trim()) {
-                    throw new Error('Ollama không trả về nội dung văn bản.');
-                }
-                return answer.trim();
-            } finally {
-                clearTimeout(timeout);
-            }
-        }
-
         // ================= CLOUDFLARE AI: QWEN CLOUD =================
         async function askCloudflare(promptText, imageDataUrl = null) {
             const session = activeSessionId !== null ? currentChatSessions[activeSessionId] : null;
@@ -1433,17 +1394,9 @@
                     if (status) status.innerHTML = '<span style="color:#9c94ff">Đang gửi ảnh an toàn tới Vanh AI...</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
                     aiReply = await askCloudflare(text || 'Hãy mô tả và phân tích nội dung hình ảnh này.', attachedImg);
                 } else {
-                    // Ưu tiên Ollama trên máy để có độ trễ thấp. Nếu PC tắt hoặc Ollama
-                    // không truy cập được, tự động dùng Cloudflare để người dùng vẫn chat được.
                     const status = document.querySelector(`#${loadingId} .typewriter-content`);
-                    try {
-                        if (status) status.innerHTML = '<span style="color:#9c94ff">đang suy nghĩ</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
-                        aiReply = await askOllamaLocal(promptText || text);
-                    } catch (localError) {
-                        console.info('đang suy nghĩ:', localError?.message || localError);
-                        if (status) status.innerHTML = '<span style="color:#9c94ff">Ollama không khả dụng. Đang chuyển sang Qwen Cloud...</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
-                        aiReply = await askCloudflare(promptText || text);
-                    }
+                    if (status) status.innerHTML = '<span style="color:#9c94ff">Đang kết nối Cloudflare Worker...</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
+                    aiReply = await askCloudflare(promptText || text);
                 }
             } catch (err) {
                 aiReply = "Lỗi AI: " + (err?.message || String(err));

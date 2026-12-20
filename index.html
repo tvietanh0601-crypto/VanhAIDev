@@ -1402,25 +1402,26 @@
                 }
             }
 
-            chatMsgs.innerHTML += `<div class="msg ai typing-active" id="${loadingId}"><div class="typewriter-content"><span style="color:#9c94ff">Đang phân tích</span><span class="thinking-dots"><i></i><i></i><i></i></span><span class="typewriter-cursor"></span></div></div>`;
+            const loadingStatusText = wantsFiles ? 'Đang tạo file theo yêu cầu' : 'Đang phân tích';
+            chatMsgs.innerHTML += `<div class="msg ai typing-active" id="${loadingId}"><div class="typewriter-content"><span style="color:#9c94ff">${loadingStatusText}</span><span class="thinking-dots"><i></i><i></i><i></i></span><span class="typewriter-cursor"></span></div></div>`;
             chatMsgs.scrollTop = chatMsgs.scrollHeight;
 
             let aiReply = "";
             try {
                 if (attachedImg) {
                     const status = document.querySelector(`#${loadingId} .typewriter-content`);
-                    if (status) status.innerHTML = '<span style="color:#9c94ff">Đang kết nối Vanh AI System</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
+                    if (status) status.innerHTML = `<span style="color:#9c94ff">${wantsFiles ? 'Đang tạo file theo yêu cầu' : 'Đang kết nối Vanh AI System'}</span><span class="thinking-dots"><i></i><i></i><i></i></span>`;
                     aiReply = await askCloudflare(text || 'Hãy mô tả và phân tích nội dung hình ảnh này.', attachedImg);
                 } else {
                     // Ưu tiên Ollama trên máy để có độ trễ thấp. Nếu PC tắt hoặc Ollama
                     // không truy cập được, tự động dùng Cloudflare để người dùng vẫn chat được.
                     const status = document.querySelector(`#${loadingId} .typewriter-content`);
                     try {
-                        if (status) status.innerHTML = '<span style="color:#9c94ff">Đang phân tích</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
+                        if (status) status.innerHTML = `<span style="color:#9c94ff">${wantsFiles ? 'Đang tạo file theo yêu cầu' : 'Đang phân tích'}</span><span class="thinking-dots"><i></i><i></i><i></i></span>`;
                         aiReply = await askOllamaLocal(promptText || text);
                     } catch (localError) {
                         console.info('đang suy nghĩ:', localError?.message || localError);
-                        if (status) status.innerHTML = '<span style="color:#9c94ff">Đang kết nối Vanh AI System</span><span class="thinking-dots"><i></i><i></i><i></i></span>';
+                        if (status) status.innerHTML = `<span style="color:#9c94ff">${wantsFiles ? 'Đang tạo file theo yêu cầu' : 'Đang kết nối Vanh AI System'}</span><span class="thinking-dots"><i></i><i></i><i></i></span>`;
                         aiReply = await askCloudflare(promptText || text);
                     }
                 }

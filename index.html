@@ -1437,6 +1437,11 @@
                     typewriteText(content, aiReply, 13, () => {
                         // Render Markdown only after the visual typing pass has completed.
                         content.innerHTML = marked.parse(aiReply);
+                        // Defer loading images in generated replies until they approach the viewport.
+                        content.querySelectorAll('img').forEach(img => {
+                            img.loading = 'lazy';
+                            img.decoding = 'async';
+                        });
                         if (wantsFiles) {
                             const filePanel = buildVanhAIFiles(aiReply, text);
                             if (filePanel) content.appendChild(filePanel);
@@ -1485,9 +1490,17 @@
             const addDownload = (name, blob) => {
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
-                a.href = url; a.download = name; a.textContent = '⬇ Tải ' + name;
+                a.href = url;
+                a.download = name;
+                a.textContent = '⬇ Tải về ' + name;
+                a.setAttribute('role', 'button');
+                a.setAttribute('aria-label', 'Tải tệp ' + name + ' về thiết bị');
                 a.style.cssText = 'display:inline-block;margin:4px 6px 4px 0;padding:8px 11px;border-radius:9px;background:rgba(145,125,255,.2);color:#eeeaff;text-decoration:none;border:1px solid rgba(175,160,255,.25)';
-                a.addEventListener('click', () => setTimeout(() => URL.revokeObjectURL(url), 60000), {once:true});
+                // Use the browser's download flow; do not navigate away from the conversation.
+                a.addEventListener('click', () => {
+                    a.dataset.downloadStarted = 'true';
+                    setTimeout(() => URL.revokeObjectURL(url), 60000);
+                }, {once:true});
                 panel.appendChild(a);
             };
             if (wantsDocx) {

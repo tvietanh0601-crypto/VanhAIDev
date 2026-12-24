@@ -36,20 +36,6 @@
 
     <link rel="stylesheet" href="styles.css">
     <!-- Lịch sử chat đồng bộ qua Supabase Auth + Row Level Security -->
-
-    <style>
-      .download-app-home {
-        display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-        margin-top: 22px; padding: 12px 21px; border: 1px solid rgba(92,190,255,.48);
-        border-radius: 12px; color: #fff; text-decoration: none; font-size: 14px;
-        font-weight: 700; letter-spacing: .1px;
-        background: linear-gradient(110deg, #168bdc, #536dff);
-        box-shadow: 0 0 22px rgba(48,151,255,.22); transition: transform .22s ease, box-shadow .22s ease;
-      }
-      .download-app-home:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(48,151,255,.42); }
-      .download-app-home:focus-visible { outline: 2px solid #8bdcff; outline-offset: 4px; }
-      .download-app-home .download-app-icon { font-size: 18px; line-height: 1; }
-    </style>
 </head>
 <body>
 
@@ -161,10 +147,6 @@
                         <button onclick="usePrompt('Giúp mình lên ý tưởng cho một dự án')">⌁ Lên ý tưởng</button>
                         <button onclick="usePrompt('Phân tích hình ảnh này giúp mình')">▣ Phân tích ảnh</button>
                     </div>
-                    <a class="download-app-home" href="downloads.html">
-                        <span class="download-app-icon" aria-hidden="true">↓</span>
-                        <span>Tải App cho Windows</span>
-                    </a>
                 </div>
                 <div id="chat-messages"></div>
                 
@@ -381,8 +363,7 @@
                     await cloudSaveSession(session);
                 }
                 await navigator.clipboard.writeText(url);
-                alert('Đã sao chép đường dẫn riêng:
-' + url);
+                alert('Đã sao chép đường dẫn riêng:\n' + url);
             } catch (error) {
                 console.error('Không lưu được hoặc không sao chép được đường dẫn:', error);
                 prompt('Sao chép đường dẫn cuộc trò chuyện:', url);
@@ -594,7 +575,7 @@
           html:{mode:'htmlmixed',ext:'html',mime:'text/html'}, javascript:{mode:'javascript',ext:'js',mime:'text/javascript'},
           css:{mode:'css',ext:'css',mime:'text/css'}, python:{mode:'python',ext:'py',mime:'text/x-python'},
           cpp:{mode:'text/x-c++src',ext:'cpp',mime:'text/x-c++src'}, java:{mode:'text/x-java',ext:'java',mime:'text/x-java'},
-          csharp:{mode:'text/x-csharp',ext:'cs',mime:'text/x-csharp'}, php:{mode:'application/x-httpd-php',ext:'php',mime:'text/x-httpd-php'},
+          csharp:{mode:'text/x-csharp',ext:'cs',mime:'text/x-csharp'}, php:{mode:'application/x-httpd-php',ext:'php',mime:'application/x-httpd-php'},
           sql:{mode:'text/x-sql',ext:'sql',mime:'text/x-sql'}, json:{mode:{name:'javascript',json:true},ext:'json',mime:'application/json'},
           typescript:{mode:{name:'javascript',typescript:true},ext:'ts',mime:'text/typescript'}
         };
@@ -1067,13 +1048,7 @@
             document.getElementById('welcome-msg').style.display = 'none';
             chatMsgs.style.display = 'flex';
 
-            // Giữ nguyên thứ tự lưu trữ trong session.messages (cũ -> mới)
-            // Render giao diện từ mới nhất ở trên xuống cũ nhất ở dưới
-            const totalMsgs = session.messages.length;
-            const reversedMessages = session.messages.slice().reverse();
-
-            reversedMessages.forEach((msg, revIndex) => {
-                const origIndex = totalMsgs - 1 - revIndex;
+            session.messages.forEach((msg, msgIndex) => {
                 let contentHtml = '';
                 if (msg.image) {
                     contentHtml += `<img src="${msg.image}" class="msg-image">`;
@@ -1088,15 +1063,12 @@
                 const savedUserMeta = msg.sender === 'user' && socialCurrentProfile
                     ? `<div class="msg-account-meta">${publicIdMarkup(socialCurrentProfile)}${adminBadgeMarkup(socialCurrentProfile)}</div>`
                     : '';
-                const msgEl = document.createElement('div');
-                msgEl.className = `msg ${msg.sender}`;
-                msgEl.innerHTML = contentHtml + savedUserMeta;
-                chatMsgs.appendChild(msgEl);
+                chatMsgs.innerHTML += `<div class="msg ${msg.sender}">${contentHtml}${savedUserMeta}</div>`;
 
-                // Tìm đúng tin nhắn người dùng tương ứng trong mảng gốc (session.messages)
+                // Rebuild generated-file download controls when a saved chat is reopened.
                 if (msg.sender === 'ai' && msg.text) {
                     const previousUser = session.messages
-                        .slice(0, origIndex)
+                        .slice(0, msgIndex)
                         .reverse()
                         .find(item => item.sender === 'user');
                     const previousRequest = previousUser?.text || '';
@@ -1105,13 +1077,12 @@
                             .test(previousRequest);
                     if (wasFileRequest) {
                         const restoredPanel = buildVanhAIFiles(msg.text, previousRequest);
-                        if (restoredPanel) msgEl.appendChild(restoredPanel);
+                        if (restoredPanel) chatMsgs.lastElementChild.appendChild(restoredPanel);
                     }
                 }
             });
 
-            // Mặc định cuộn lên đầu để hiển thị tin nhắn mới nhất
-            chatMsgs.scrollTop = 0;
+            chatMsgs.scrollTop = chatMsgs.scrollHeight;
             loadHistory(document.getElementById('history-search')?.value || '');
 
             if (window.renderMathInElement) {
@@ -1411,51 +1382,45 @@
             const userAccountMeta = socialCurrentProfile
                 ? `<div class="msg-account-meta">${publicIdMarkup(socialCurrentProfile)}${adminBadgeMarkup(socialCurrentProfile)}</div>`
                 : '';
-            const userTypingId = 'user-typing-' + Date.now();
-            const userBubble = document.createElement('div');
-            userBubble.className = 'msg user typing-active';
-            userBubble.id = userTypingId;
-
-            let userInnerHtml = '';
+            let userMsgHtml = `<div class="msg user">`;
             if (attachedImg) {
-                userInnerHtml += `<img src="${attachedImg}" class="msg-image">`;
+                userMsgHtml += `<img src="${attachedImg}" class="msg-image">`;
             }
-            if (attachedFileName) userInnerHtml += `<div style="font-size:11px;color:#bdb4ff;margin-bottom:6px">📄 ${escapeHtml(attachedFileName)}</div>`;
+            if (attachedFileName) userMsgHtml += `<div style="font-size:11px;color:#bdb4ff;margin-bottom:6px">📄 ${escapeHtml(attachedFileName)}</div>`;
             if (text) {
-                userInnerHtml += `<div class="user-text-target typewriter-content"></div>`;
+                userMsgHtml += `<div>${escapeHtml(text)}</div>`;
             }
-            if (attachedFileText) userInnerHtml += `<div style="font-size:11px;color:#9fe9d7;margin-top:5px">Đã đính kèm nội dung ${escapeHtml(attachedFileName || 'tệp')}</div>`;
-            userInnerHtml += userAccountMeta;
-            userBubble.innerHTML = userInnerHtml;
+            if (attachedFileText) userMsgHtml += `<div style="font-size:11px;color:#9fe9d7;margin-top:5px">Đã đính kèm nội dung ${escapeHtml(attachedFileName || 'tệp')}</div>`;
+            userMsgHtml += userAccountMeta + `</div>`;
 
-            // Chèn tin nhắn mới của người dùng lên đầu khung chat
-            chatMsgs.prepend(userBubble);
+            chatMsgs.innerHTML += userMsgHtml;
             inputField.value = '';
             clearAttachedImage();
             clearAttachedFile();
-            chatMsgs.scrollTop = 0;
-
-            const userTextNode = userBubble.querySelector('.user-text-target');
-            if (userTextNode && text) {
-                typewriteText(userTextNode, text, 18, () => {
-                    userBubble.classList.remove('typing-active');
-                    userBubble.classList.add('typing-done');
-                });
-            } else {
-                userBubble.classList.remove('typing-active');
-                userBubble.classList.add('typing-done');
-            }
+            chatMsgs.scrollTop = chatMsgs.scrollHeight;
 
             const loadingId = 'loading-' + Date.now();
-            const loadingStatusText = wantsFiles ? 'Đang tạo file theo yêu cầu' : 'Đang phân tích';
-            const loadingBubble = document.createElement('div');
-            loadingBubble.className = 'msg ai typing-active';
-            loadingBubble.id = loadingId;
-            loadingBubble.innerHTML = `<div class="typewriter-content"><span style="color:#9c94ff">${loadingStatusText}</span><span class="thinking-dots"><i></i><i></i><i></i></span><span class="typewriter-cursor"></span></div>`;
+            const userTypingId = 'user-typing-' + Date.now();
+            // Replace the just-added user bubble with a typewriter bubble.
+            const userBubble = chatMsgs.lastElementChild;
+            if (userBubble) {
+                userBubble.id = userTypingId;
+                userBubble.classList.add('typing-active');
+                const userTextNode = userBubble.querySelector('div');
+                if (userTextNode) {
+                    const rawUserText = text;
+                    userTextNode.className = 'typewriter-content';
+                    userTextNode.innerHTML = '';
+                    typewriteText(userTextNode, rawUserText, 18, () => {
+                        userBubble.classList.remove('typing-active');
+                        userBubble.classList.add('typing-done');
+                    });
+                }
+            }
 
-            // Chèn câu trả lời AI ngay dưới tin nhắn vừa gửi và phía trên các tin nhắn cũ
-            userBubble.after(loadingBubble);
-            chatMsgs.scrollTop = 0;
+            const loadingStatusText = wantsFiles ? 'Đang tạo file theo yêu cầu' : 'Đang phân tích';
+            chatMsgs.innerHTML += `<div class="msg ai typing-active" id="${loadingId}"><div class="typewriter-content"><span style="color:#9c94ff">${loadingStatusText}</span><span class="thinking-dots"><i></i><i></i><i></i></span><span class="typewriter-cursor"></span></div></div>`;
+            chatMsgs.scrollTop = chatMsgs.scrollHeight;
 
             let aiReply = "";
             try {
@@ -1507,7 +1472,7 @@
                                 ]
                             });
                         }
-                        chatMsgs.scrollTop = 0;
+                        chatMsgs.scrollTop = chatMsgs.scrollHeight;
                     });
                 }
             }
@@ -1606,7 +1571,7 @@
                 i = Math.min(i + chunk, safeText.length);
                 target.textContent = safeText.slice(0, i);
                 const parent = element.closest('#chat-messages');
-                if (parent) parent.scrollTop = 0;
+                if (parent) parent.scrollTop = parent.scrollHeight;
                 window.setTimeout(tick, speed);
             }
             tick();

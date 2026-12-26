@@ -402,8 +402,7 @@
                     await cloudSaveSession(session);
                 }
                 await navigator.clipboard.writeText(url);
-                alert('Đã sao chép đường dẫn riêng:
-' + url);
+                alert('Đã sao chép đường dẫn riêng:\n' + url);
             } catch (error) {
                 console.error('Không lưu được hoặc không sao chép được đường dẫn:', error);
                 prompt('Sao chép đường dẫn cuộc trò chuyện:', url);

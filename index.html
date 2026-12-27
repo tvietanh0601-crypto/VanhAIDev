@@ -9,7 +9,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#071426">
+    <meta name="theme-color" content="#3b050c">
     <meta name="application-name" content="Vanh AI Dev">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -74,6 +74,619 @@
 @media(prefers-reduced-motion:no-preference){.tet-lantern{animation:tet-sway 3.5s ease-in-out infinite alternate}@keyframes tet-sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}}
 </style>
 
+
+<style id="vanh-tet-2027-global-theme">
+  /* =========================================================
+     VANH AI DEV - TẾT ĐINH MÙI 2027 GLOBAL THEME
+     Palette: Đỏ (#b90813, #9e0b16), Đỏ đô (#520710, #3a040b),
+              Vàng kim (#f5c85c, #e7b64e, #ffe18a), Trắng kem (#fff6e5, #fffdfa)
+     Preserves all original IDs, classes, JS handlers & CodeMirror dark theme.
+     ========================================================= */
+  :root {
+    --tet-red: #b90813;
+    --tet-red-bright: #d91e26;
+    --tet-crimson: #6e0812;
+    --tet-burgundy: #3b050c;
+    --tet-burgundy-deep: #240307;
+    --tet-gold: #f0c050;
+    --tet-gold-light: #ffe494;
+    --tet-gold-dark: #b8841c;
+    --tet-cream: #fff5e1;
+    --tet-cream-soft: #ffe8c8;
+    --tet-border: rgba(240, 192, 80, 0.28);
+    --tet-border-strong: rgba(240, 192, 80, 0.55);
+  }
+
+  /* Body & Intro */
+  html, body {
+    background: radial-gradient(circle at 20% 20%, #7d0c18 0%, #3b050c 55%, #240307 100%) !important;
+    color: var(--tet-cream) !important;
+  }
+
+  #intro-screen {
+    background: radial-gradient(ellipse at center, #b90813 0%, #520710 60%, #240307 100%) !important;
+  }
+  #intro-screen .intro-title {
+    color: var(--tet-gold-light) !important;
+    text-shadow: 0 4px 24px rgba(240, 192, 80, 0.45) !important;
+  }
+  #intro-screen .intro-dot {
+    background: var(--tet-gold) !important;
+    box-shadow: 0 0 18px var(--tet-gold-light) !important;
+  }
+
+  /* Subtle festive background motif (pointer-events: none so it never blocks clicks) */
+  #app-main {
+    background:
+      radial-gradient(circle at 8% 12%, rgba(255, 214, 106, 0.10) 0, transparent 22%),
+      radial-gradient(circle at 92% 88%, rgba(226, 26, 28, 0.16) 0, transparent 28%),
+      linear-gradient(145deg, #3f060d 0%, #2c0409 55%, #1f0206 100%) !important;
+    color: var(--tet-cream) !important;
+    position: relative;
+  }
+  #app-main::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.14;
+    background-image:
+      radial-gradient(circle at 12% 18%, #ffd66a 0 1.8px, transparent 2.8px),
+      radial-gradient(circle at 82% 24%, #ffd66a 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 60% 78%, #ffd66a 0 1.2px, transparent 2.2px),
+      radial-gradient(circle at 28% 72%, #ffb52c 0 1.4px, transparent 2.4px);
+    background-size: 220px 200px, 260px 240px, 180px 190px, 210px 220px;
+  }
+
+  /* Subtle floating apricot blossom petals */
+  .tet-global-petal {
+    position: fixed;
+    top: -28px;
+    pointer-events: none;
+    z-index: 2;
+    font-size: 16px;
+    opacity: 0.48;
+    filter: drop-shadow(0 0 6px rgba(255, 214, 106, 0.4));
+    user-select: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tet-global-petal {
+      animation: tetPetalFall linear infinite;
+    }
+    @keyframes tetPetalFall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.55; }
+      85% { opacity: 0.4; }
+      100% { transform: translateY(105vh) translateX(28px) rotate(180deg); opacity: 0; }
+    }
+  }
+
+  /* Admin Welcome Toast */
+  .admin-welcome-card {
+    background: linear-gradient(135deg, #6e0812, #3b050c) !important;
+    border: 1px solid var(--tet-border-strong) !important;
+    color: var(--tet-cream) !important;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45), 0 0 24px rgba(240, 192, 80, 0.2) !important;
+  }
+  .admin-welcome-icon, .admin-welcome-title {
+    color: var(--tet-gold-light) !important;
+  }
+
+  /* ==================== SIDEBAR ==================== */
+  #appSidebar, sidebar#appSidebar {
+    position: relative;
+    z-index: 15;
+    background: linear-gradient(180deg, #4b0710 0%, #33040a 60%, #240307 100%) !important;
+    border-right: 1px solid var(--tet-border) !important;
+    color: var(--tet-cream) !important;
+    box-shadow: 6px 0 28px rgba(0, 0, 0, 0.28) !important;
+  }
+  #appSidebar .sidebar-header {
+    border-bottom: 1px solid var(--tet-border) !important;
+  }
+  #appSidebar .brand-mark {
+    background: linear-gradient(135deg, #e7b64e, #fff0b6) !important;
+    color: #9b1019 !important;
+    box-shadow: 0 0 16px rgba(240, 192, 80, 0.35) !important;
+  }
+  #appSidebar .brand-copy strong {
+    color: var(--tet-gold-light) !important;
+  }
+  #appSidebar .brand-copy span {
+    color: #f4cfa0 !important;
+  }
+  #appSidebar .online-dot {
+    background: #ffd66a !important;
+    box-shadow: 0 0 10px rgba(255, 214, 106, 0.85) !important;
+  }
+  #appSidebar .sidebar-close-btn {
+    color: var(--tet-gold-light) !important;
+    border-color: var(--tet-border) !important;
+  }
+  #appSidebar .new-chat-btn {
+    background: linear-gradient(120deg, #b90813 0%, #8e0812 100%) !important;
+    border: 1px solid var(--tet-border-strong) !important;
+    color: var(--tet-cream) !important;
+    box-shadow: 0 8px 20px rgba(185, 8, 19, 0.32) !important;
+  }
+  #appSidebar .new-chat-btn:hover {
+    background: linear-gradient(120deg, #d61521 0%, #a50b16 100%) !important;
+    box-shadow: 0 10px 24px rgba(240, 192, 80, 0.25) !important;
+  }
+  #appSidebar .new-chat-btn kbd {
+    background: rgba(36, 3, 7, 0.45) !important;
+    border: 1px solid var(--tet-border) !important;
+    color: var(--tet-gold-light) !important;
+  }
+  #appSidebar .history-search-wrap {
+    background: rgba(36, 3, 7, 0.55) !important;
+    border: 1px solid var(--tet-border) !important;
+  }
+  #appSidebar .history-search-wrap span {
+    color: var(--tet-gold) !important;
+  }
+  #appSidebar .history-search-wrap input {
+    color: var(--tet-cream) !important;
+  }
+  #appSidebar .history-search-wrap input::placeholder {
+    color: #d7b29d !important;
+  }
+  #appSidebar .history-clear-btn {
+    background: rgba(36, 3, 7, 0.55) !important;
+    border: 1px solid var(--tet-border) !important;
+    color: var(--tet-gold-light) !important;
+  }
+  #appSidebar .history-clear-btn:hover {
+    background: rgba(185, 8, 19, 0.45) !important;
+  }
+  #appSidebar .history-title {
+    color: var(--tet-gold) !important;
+  }
+  #appSidebar .history-item {
+    border: 1px solid transparent !important;
+    color: var(--tet-cream-soft) !important;
+  }
+  #appSidebar .history-item a {
+    color: var(--tet-cream-soft) !important;
+  }
+  #appSidebar .history-item:hover {
+    background: rgba(240, 192, 80, 0.12) !important;
+    border-color: var(--tet-border) !important;
+  }
+  #appSidebar .history-copy-link {
+    color: var(--tet-gold-light) !important;
+  }
+  #appSidebar .user-profile-box {
+    border-top: 1px solid var(--tet-border) !important;
+    background: rgba(36, 3, 7, 0.42) !important;
+  }
+  #appSidebar .user-avatar {
+    background: linear-gradient(135deg, #e7b64e, #ffe9a8) !important;
+    color: #8f0a13 !important;
+    border: 1px solid var(--tet-gold-light) !important;
+  }
+  #appSidebar .user-name {
+    color: var(--tet-cream) !important;
+  }
+  #appSidebar .logout-btn {
+    background: rgba(185, 8, 19, 0.35) !important;
+    border: 1px solid var(--tet-border-strong) !important;
+    color: var(--tet-gold-light) !important;
+  }
+  #appSidebar .logout-btn:hover {
+    background: #b90813 !important;
+    color: #fff !important;
+  }
+
+  /* ==================== MAIN CHAT & TOPBAR ==================== */
+  .main-chat {
+    position: relative;
+    z-index: 5;
+    background: transparent !important;
+  }
+  .chat-topbar {
+    background: rgba(59, 5, 12, 0.88) !important;
+    backdrop-filter: blur(12px) !important;
+    border-bottom: 1px solid var(--tet-border) !important;
+  }
+  #sidebarToggle {
+    background: rgba(185, 8, 19, 0.32) !important;
+    border: 1px solid var(--tet-border) !important;
+    color: var(--tet-gold-light) !important;
+  }
+  .chat-topbar-title .ai-status-icon {
+    background: linear-gradient(135deg, #e7b64e, #fff0b6) !important;
+    color: #9b1019 !important;
+  }
+  .chat-topbar-title strong {
+    color: var(--tet-gold-light) !important;
+  }
+  .chat-topbar-title span {
+    color: #f3d2a8 !important;
+  }
+  .mode-switch {
+    background: rgba(36, 3, 7, 0.65) !important;
+    border: 1px solid var(--tet-border) !important;
+  }
+  .mode-switch-btn {
+    color: var(--tet-cream-soft) !important;
+  }
+  .mode-switch-btn.active {
+    background: linear-gradient(120deg, #b90813, #8f0a13) !important;
+    color: var(--tet-gold-light) !important;
+    box-shadow: 0 0 12px rgba(240, 192, 80, 0.25) !important;
+  }
+  .math-launch, .code-launch {
+    background: rgba(110, 8, 18, 0.65) !important;
+    border: 1px solid var(--tet-border) !important;
+    color: var(--tet-gold-light) !important;
+  }
+  .math-launch:hover, .code-launch:hover {
+    background: rgba(185, 8, 19, 0.8) !important;
+    border-color: var(--tet-gold-light) !important;
+  }
+  .model-pill {
+    background: rgba(36, 3, 7, 0.65) !important;
+    border: 1px solid var(--tet-border) !important;
+  }
+  .model-pill i {
+    background: var(--tet-gold) !important;
+  }
+  .model-pill span {
+    color: var(--tet-cream-soft) !important;
+  }
+  .topbar-icon {
+    color: var(--tet-gold-light) !important;
+    border: 1px solid var(--tet-border) !important;
+    background: rgba(36, 3, 7, 0.45) !important;
+  }
+
+  /* ==================== WELCOME & MESSAGES ==================== */
+  .chat-body {
+    background: transparent !important;
+  }
+  .welcome-orb {
+    background: radial-gradient(circle at 35% 35%, #ffe699 0%, #e7b64e 38%, #b90813 100%) !important;
+    box-shadow: 0 0 42px rgba(240, 192, 80, 0.35), 0 0 22px rgba(185, 8, 19, 0.5) !important;
+  }
+  .welcome-orb span {
+    color: #fff8e6 !important;
+  }
+  .welcome-text {
+    color: var(--tet-gold-light) !important;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35) !important;
+  }
+  .welcome-subtext {
+    color: var(--tet-cream-soft) !important;
+  }
+  .quick-prompts button {
+    background: rgba(82, 7, 16, 0.72) !important;
+    border: 1px solid var(--tet-border) !important;
+    color: var(--tet-cream) !important;
+  }
+  .quick-prompts button:hover {
+    background: rgba(185, 8, 19, 0.85) !important;
+    border-color: var(--tet-gold-light) !important;
+    color: #fff !important;
+  }
+  .download-app-home {
+    border-color: rgba(255, 224, 138, 0.6) !important;
+    background: linear-gradient(110deg, #b90813, #d48c1c) !important;
+    color: #fff8e6 !important;
+    box-shadow: 0 0 22px rgba(240, 192, 80, 0.25) !important;
+  }
+  .download-app-home:hover {
+    box-shadow: 0 0 30px rgba(240, 192, 80, 0.45) !important;
+  }
+
+  /* Message Bubbles */
+  .msg.user {
+    background: linear-gradient(135deg, #b90813 0%, #8a0912 100%) !important;
+    border: 1px solid rgba(255, 214, 106, 0.45) !important;
+    color: #fff9ec !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+  }
+  .msg.ai {
+    background: rgba(58, 4, 11, 0.82) !important;
+    border: 1px solid var(--tet-border) !important;
+    color: var(--tet-cream) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important;
+  }
+  .msg.ai a {
+    color: var(--tet-gold-light) !important;
+  }
+  .msg.ai pre, .msg.ai code {
+    background: #1a1216 !important;
+    color: #ffe8c8 !important;
+    border: 1px solid rgba(240, 192, 80, 0.22) !important;
+  }
+  .msg.ai .thinking-dots i {
+    background: var(--tet-gold-light) !important;
+  }
+
+  /* ==================== CHAT INPUT BOX ==================== */
+  .draw-input-box {
+    background: rgba(58, 4, 11, 0.92) !important;
+    border: 1px solid var(--tet-border-strong) !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38), 0 0 20px rgba(240, 192, 80, 0.12) !important;
+  }
+  #userInput {
+    color: var(--tet-cream) !important;
+    background: transparent !important;
+  }
+  #userInput::placeholder {
+    color: #dfb9a0 !important;
+  }
+  .attach-btn {
+    background: rgba(185, 8, 19, 0.42) !important;
+    border: 1px solid var(--tet-border) !important;
+    color: var(--tet-gold-light) !important;
+  }
+  .attach-btn:hover {
+    background: #b90813 !important;
+  }
+  .send-icon {
+    background: linear-gradient(135deg, #e7b64e, #c98617) !important;
+    color: #3a040b !important;
+    font-weight: 800 !important;
+    box-shadow: 0 4px 14px rgba(240, 192, 80, 0.32) !important;
+  }
+  .send-icon:hover {
+    background: linear-gradient(135deg, #ffe494, #e7b64e) !important;
+  }
+  #attachMenu {
+    background: #3d050c !important;
+    border: 1px solid var(--tet-border-strong) !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48) !important;
+  }
+  .attach-menu-btn {
+    color: var(--tet-cream) !important;
+  }
+  .attach-menu-btn:hover {
+    background: rgba(240, 192, 80, 0.16) !important;
+  }
+
+  /* ==================== VANH AI CONNECT (SOCIAL) ==================== */
+  #socialModePanel {
+    background: linear-gradient(145deg, #3f060d 0%, #260308 100%) !important;
+    color: var(--tet-cream) !important;
+  }
+  .social-rail {
+    background: rgba(58, 4, 11, 0.92) !important;
+    border-right: 1px solid var(--tet-border) !important;
+  }
+  .social-heading strong {
+    color: var(--tet-gold-light) !important;
+  }
+  .social-heading small, .social-section-label {
+    color: #f0c99d !important;
+  }
+  .social-online-dot {
+    background: var(--tet-gold) !important;
+    box-shadow: 0 0 10px var(--tet-gold) !important;
+  }
+  .social-tab {
+    color: var(--tet-cream-soft) !important;
+    border-color: var(--tet-border) !important;
+  }
+  .social-tab.active {
+    background: linear-gradient(120deg, #b90813, #8f0a13) !important;
+    color: var(--tet-gold-light) !important;
+    border-color: var(--tet-gold) !important;
+  }
+  .social-user-row {
+    background: rgba(82, 7, 16, 0.55) !important;
+    border: 1px solid var(--tet-border) !important;
+    color: var(--tet-cream) !important;
+  }
+  .social-user-row:hover {
+    background: rgba(185, 8, 19, 0.48) !important;
+  }
+  .social-avatar {
+    background: linear-gradient(135deg, #e7b64e, #ffe9a8) !important;
+    color: #8f0a13 !important;
+  }
+  .social-action {
+    background: rgba(185, 8, 19, 0.5) !important;
+    border: 1px solid var(--tet-border) !important;
+    color: var(--tet-gold-light) !important;
+  }
+  .social-account-foot {
+    border-top: 1px solid var(--tet-border) !important;
+    background: rgba(36, 3, 7, 0.55) !important;
+    color: var(--tet-cream-soft) !important;
+  }
+  .social-account-foot button {
+    background: rgba(185, 8, 19, 0.4) !important;
+    border: 1px solid var(--tet-border) !important;
+    color: var(--tet-gold-light) !important;
+  }
+  .social-conversation, .social-empty, .social-chat-view {
+    background: transparent !important;
+    color: var(--tet-cream) !important;
+  }
+  .social-chat-head {
+    background: rgba(58, 4, 11, 0.88) !important;
+    border-bottom: 1px solid var(--tet-border) !important;
+  }
+  .social-msg {
+    background: rgba(82, 7, 16, 0.8) !important;
+    border: 1px solid var(--tet-border) !important;
+    color: var(--tet-cream) !important;
+  }
+  .social-msg.mine {
+    background: linear-gradient(135deg, #b90813, #8f0a13) !important;
+    border-color: var(--tet-border-strong) !important;
+  }
+  .social-send-form {
+    background: rgba(58, 4, 11, 0.92) !important;
+    border-top: 1px solid var(--tet-border) !important;
+  }
+  #socialMessageInput {
+    background: rgba(36, 3, 7, 0.65) !important;
+    border: 1px solid var(--tet-border) !important;
+    color: var(--tet-cream) !important;
+  }
+  .social-send-form button[type="submit"] {
+    background: linear-gradient(135deg, #e7b64e, #c98617) !important;
+    color: #3a040b !important;
+    font-weight: 700 !important;
+  }
+
+  /* ==================== MATH STUDIO ==================== */
+  #mathStudio .math-window {
+    background: linear-gradient(155deg, #4b0710 0%, #2b0409 100%) !important;
+    border: 1px solid var(--tet-border-strong) !important;
+    color: var(--tet-cream) !important;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55) !important;
+  }
+  #mathStudio .math-head {
+    border-bottom: 1px solid var(--tet-border) !important;
+    background: rgba(36, 3, 7, 0.45) !important;
+  }
+  #mathStudio .math-head strong {
+    color: var(--tet-gold-light) !important;
+  }
+  #mathStudio .math-close {
+    background: rgba(185, 8, 19, 0.45) !important;
+    border: 1px solid var(--tet-border) !important;
+    color: var(--tet-gold-light) !important;
+  }
+  #mathStudio .math-tab {
+    color: var(--tet-cream-soft) !important;
+    border-color: var(--tet-border) !important;
+  }
+  #mathStudio .math-tab.active {
+    background: linear-gradient(120deg, #b90813, #8f0a13) !important;
+    color: var(--tet-gold-light) !important;
+  }
+  #mathStudio .calc-display {
+    background: rgba(36, 3, 7, 0.72) !important;
+    border: 1px solid var(--tet-border-strong) !important;
+    color: var(--tet-gold-light) !important;
+  }
+  #mathStudio .calc-latex-preview, #mathStudio .calc-result {
+    background: rgba(36, 3, 7, 0.52) !important;
+    border: 1px solid var(--tet-border) !important;
+    color: var(--tet-cream) !important;
+  }
+  #mathStudio .calc-key {
+    background: rgba(82, 7, 16, 0.78) !important;
+    border: 1px solid var(--tet-border) !important;
+    color: var(--tet-cream) !important;
+  }
+  #mathStudio .calc-key:hover {
+    background: rgba(185, 8, 19, 0.85) !important;
+  }
+  #mathStudio .calc-key.op {
+    background: rgba(110, 8, 18, 0.9) !important;
+    color: var(--tet-gold-light) !important;
+  }
+  #mathStudio .calc-key.equal {
+    background: linear-gradient(135deg, #e7b64e, #c98617) !important;
+    color: #3a040b !important;
+    font-weight: 800 !important;
+  }
+  #mathStudio .board-tool {
+    background: rgba(82, 7, 16, 0.78) !important;
+    border: 1px solid var(--tet-border) !important;
+    color: var(--tet-cream) !important;
+  }
+  #mathStudio .board-tool.active {
+    background: linear-gradient(120deg, #b90813, #8f0a13) !important;
+    color: var(--tet-gold-light) !important;
+    border-color: var(--tet-gold) !important;
+  }
+  #mathStudio #geometryCanvas {
+    background: #fffaf0 !important;
+    border: 2px solid var(--tet-border-strong) !important;
+  }
+  #mathStudio .board-side textarea, #mathStudio .board-measure {
+    background: rgba(36, 3, 7, 0.65) !important;
+    border: 1px solid var(--tet-border) !important;
+    color: var(--tet-cream) !important;
+  }
+  #mathStudio .board-action {
+    background: linear-gradient(135deg, #e7b64e, #c98617) !important;
+    color: #3a040b !important;
+    font-weight: 800 !important;
+  }
+
+  /* ==================== CODE PLACE (Dark editor preserved) ==================== */
+  #codePlace .code-window {
+    background: linear-gradient(155deg, #3b050c 0%, #240307 100%) !important;
+    border: 1px solid var(--tet-border-strong) !important;
+    color: var(--tet-cream) !important;
+  }
+  #codePlace .code-head {
+    background: rgba(36, 3, 7, 0.6) !important;
+    border-bottom: 1px solid var(--tet-border) !important;
+  }
+  #codePlace .code-head strong {
+    color: var(--tet-gold-light) !important;
+  }
+  #codePlace .code-close {
+    background: rgba(185, 8, 19, 0.45) !important;
+    border: 1px solid var(--tet-border) !important;
+    color: var(--tet-gold-light) !important;
+  }
+  #codePlace .code-toolbar {
+    background: rgba(58, 4, 11, 0.85) !important;
+    border-bottom: 1px solid var(--tet-border) !important;
+    color: var(--tet-cream-soft) !important;
+  }
+  #codePlace #codeLanguage {
+    background: #240307 !important;
+    border: 1px solid var(--tet-border-strong) !important;
+    color: var(--tet-gold-light) !important;
+  }
+  #codePlace .code-file-name {
+    color: var(--tet-gold-light) !important;
+  }
+  /* Keep CodeMirror dark for comfortable code reading */
+  #codePlace .code-editor-wrap, #codePlace .CodeMirror {
+    background: #1b1b1e !important;
+    color: #f4f4f6 !important;
+  }
+  #codePlace .code-foot {
+    background: rgba(36, 3, 7, 0.72) !important;
+    border-top: 1px solid var(--tet-border) !important;
+    color: var(--tet-cream-soft) !important;
+  }
+  #codePlace .code-send {
+    background: linear-gradient(135deg, #e7b64e, #c98617) !important;
+    color: #3a040b !important;
+    font-weight: 800 !important;
+  }
+
+  /* ==================== GLOBAL FOOTER INFO ==================== */
+  .tet-app-footer {
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.5;
+    color: rgba(255, 228, 148, 0.82);
+    padding: 6px 12px 10px;
+    pointer-events: auto;
+    flex-shrink: 0;
+  }
+
+  /* Responsive polish */
+  @media (max-width: 640px) {
+    .chat-topbar {
+      padding-left: 10px !important;
+      padding-right: 10px !important;
+    }
+    .tet-global-petal {
+      font-size: 13px;
+    }
+    .tet-app-footer {
+      font-size: 10px;
+      padding: 4px 8px 6px;
+    }
+  }
+</style>
+
 </head>
 <body>
 
@@ -135,6 +748,11 @@
 
     <!-- Giao diện chính -->
     <div class="app-container" id="app-main" style="display: none;">
+        <div class="tet-global-petal" style="left:8%;animation-duration:13s;animation-delay:0s" aria-hidden="true">✿</div>
+        <div class="tet-global-petal" style="left:26%;animation-duration:17s;animation-delay:3s" aria-hidden="true">🌸</div>
+        <div class="tet-global-petal" style="left:62%;animation-duration:15s;animation-delay:1.5s" aria-hidden="true">✿</div>
+        <div class="tet-global-petal" style="left:86%;animation-duration:19s;animation-delay:4.5s" aria-hidden="true">🌸</div>
+
         <div id="sidebarBackdrop" onclick="closeSidebarTools()" aria-hidden="true"></div>
         <sidebar id="appSidebar">
             <div class="sidebar-header">
@@ -235,6 +853,7 @@
                     </div>
                 </div>
             </div>
+            <footer class="tet-app-footer">Kỹ thuật: 0886272568 · VanhAI Dev v1.0.1</footer>
         </div>
     <!-- Vanh AI Social: danh bạ, lời mời và trò chuyện riêng -->
     <section id="socialModePanel" aria-label="Tin nhắn Vanh AI">

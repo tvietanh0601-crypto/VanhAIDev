@@ -1028,6 +1028,15 @@
         }
         function getVanhAIBasePath() {
             const path = window.location.pathname;
+            const repoMatch = path.match(/^(\/VanhAIDev\/)/i);
+            if (repoMatch) return repoMatch[1];
+            const parts = path.split('/').filter(Boolean);
+            if (parts.length > 0 && !parts[parts.length - 1].includes('.') && parts.length === 1) {
+                return '/';
+            }
+            if (parts.length >= 2 && !parts[parts.length - 1].includes('.')) {
+                return '/' + parts.slice(0, -1).join('/') + '/';
+            }
             return path.endsWith('/') ? path : path.slice(0, path.lastIndexOf('/') + 1);
         }
         const VANHAI_BASE_PATH = getVanhAIBasePath();
@@ -1063,8 +1072,8 @@
             else history.pushState({vanhAI:true}, '', target);
             document.title = session ? `${getSessionDisplayTitle(session)} | Vanh AI` : 'Vanh AI Desktop';
         }
-        function showConversationAccessDenied() {
-            alert('tài khoản không hợp lệ');
+        function showConversationAccessDenied(message) {
+            alert(message || 'Không tìm thấy cuộc trò chuyện hoặc tài khoản hiện tại không có quyền truy cập.');
             history.replaceState({vanhAI:true}, '', window.location.origin + VANHAI_BASE_PATH);
             document.title = 'Vanh AI Desktop';
             activeSessionId = null;
@@ -1074,15 +1083,25 @@
             document.getElementById('welcome-msg').style.display = 'block';
         }
         async function openConversationFromCurrentUrl() {
-            const slug = getConversationSlugFromUrl();
+            let slug = getConversationSlugFromUrl();
+            const pendingSlug = sessionStorage.getItem('vanh_pending_conversation_slug');
+            if (!slug && pendingSlug) {
+                slug = pendingSlug;
+                history.replaceState({vanhAI:true}, '', window.location.origin + VANHAI_BASE_PATH + slug);
+            }
+            if (pendingSlug) {
+                sessionStorage.removeItem('vanh_pending_conversation_slug');
+            }
             if (!slug) {
                 // Base URL means "keep the current view". Do not call startNewChat here:
                 // the first cloud sync can finish while an answer is being generated.
-                if (window.location.pathname !== VANHAI_BASE_PATH) showConversationAccessDenied();
+                if (window.location.pathname !== VANHAI_BASE_PATH && !window.location.pathname.endsWith('/index.html')) {
+                    showConversationAccessDenied('Đường dẫn cuộc trò chuyện không hợp lệ.');
+                }
                 return;
             }
 
-            let index = currentChatSessions.findIndex(item => item.shareSlug === slug);
+            let index = currentChatSessions.findIndex(item => item.shareSlug === slug || item.cloudId === slug || item.conversationId === slug);
 
             // A deep link may be opened on a device that has never loaded this chat.
             // If it is not in memory, fetch it from the signed-in user's own Supabase rows.
@@ -1093,7 +1112,7 @@
                         .from('chat_history')
                         .select('conversation_id,share_slug,title,messages,updated_at')
                         .eq('user_id', user.id)
-                        .eq('share_slug', slug)
+                        .or(`share_slug.eq.${slug},conversation_id.eq.${slug}`)
                         .maybeSingle();
 
                     if (error) throw error;
@@ -1553,58 +1572,40 @@
         }
         // =======================================================
 
-        function cleanOAuthUrlFragment() {
-            const url = new URL(window.location.href);
-            let changed = false;
-            for (const key of ['code', 'state', 'error', 'error_description']) {
-                if (url.searchParams.has(key)) {
-                    url.searchParams.delete(key);
-                    changed = true;
-                }
-            }
-            if (url.hash === '#' || /access_token=|refresh_token=|error=/.test(url.hash)) {
-                url.hash = '';
-                changed = true;
-            }
-            if (changed) {
-                history.replaceState(history.state, '', url.pathname + url.search);
-            }
-        }
-
         window.onload = async function() {
             setTimeout(async () => {
                 const authScreen = document.getElementById('auth-screen');
                 const appMain = document.getElementById('app-main');
-                const hasOAuthParams = new URLSearchParams(window.location.search).has('code') ||
-                    /access_token=|refresh_token=|error=/.test(window.location.hash);
+                const callbackPending = sessionStorage.getItem('vanh_oauth_pending') === '1' &&
+                    (new URLSearchParams(window.location.search).has('code') || window.location.hash.includes('access_token'));
                 try {
-                    const session = await getSupabaseSession();
-                    if (session?.user) {
-                        sessionStorage.removeItem('vanh_oauth_pending');
-                        cleanOAuthUrlFragment();
-                        const email = session.user.email || 'User';
-                        localStorage.setItem('vanh_ai_current_user', email);
-                        const meta = session.user.user_metadata || {};
-                        const fullName = meta.full_name || meta.name || meta.user_name;
-                        const avatarUrl = meta.avatar_url || meta.picture || meta.photo_url;
-                        if (fullName) localStorage.setItem('vanh_ai_google_name', fullName);
-                        if (avatarUrl) localStorage.setItem('vanh_ai_google_picture', avatarUrl);
-                        if (session.user.app_metadata?.provider === 'google' || meta.iss?.includes('google')) {
-                            localStorage.setItem('vanh_ai_last_google_email', email);
+                    if (callbackPending) {
+                        // Allow only the OAuth redirect we initiated in this tab; normal visits always sign out.
+                        const session = await getSupabaseSession();
+                        if (session?.user) {
+                            sessionStorage.removeItem('vanh_oauth_pending');
+                            const email = session.user.email || 'User';
+                            localStorage.setItem('vanh_ai_current_user', email);
+                            if (session.user.app_metadata?.provider === 'google' || session.user.user_metadata?.iss?.includes('google')) {
+                                localStorage.setItem('vanh_ai_last_google_email', email);
+                            }
+                            await openApp(email);
+                            return;
                         }
-                        await openApp(email);
-                        return;
                     }
-                    if (hasOAuthParams) cleanOAuthUrlFragment();
-                    sessionStorage.removeItem('vanh_oauth_pending');
+                    // Remember the deep link before clearing any existing login session.
+                    const currentSlug = getConversationSlugFromUrl();
+                    if (currentSlug) sessionStorage.setItem('vanh_pending_conversation_slug', currentSlug);
+                    // A normal page entry must require a fresh authentication.
+                    await supabaseClient.auth.signOut({ scope: 'local' });
                     localStorage.removeItem('vanh_ai_current_user');
                     appMain.style.display = 'none';
                     authScreen.style.display = 'flex';
                     updateLastGoogleButton();
                 } catch (err) {
                     console.error('Khởi tạo đăng nhập thất bại:', err);
-                    appMain.style.display = 'none';
                     authScreen.style.display = 'flex';
+                    appMain.style.display = 'none';
                     updateLastGoogleButton();
                 }
             }, 250);
@@ -1628,7 +1629,9 @@
             if (!allowed.includes(provider)) return;
             try {
                 sessionStorage.setItem('vanh_oauth_pending', '1');
-                const options = { redirectTo: window.location.origin + window.location.pathname };
+                const pendingSlug = getConversationSlugFromUrl() || sessionStorage.getItem('vanh_pending_conversation_slug');
+                if (pendingSlug) sessionStorage.setItem('vanh_pending_conversation_slug', pendingSlug);
+                const options = { redirectTo: window.location.origin + VANHAI_BASE_PATH + (pendingSlug || '') };
                 if (provider === 'google') {
                     const lastEmail = localStorage.getItem('vanh_ai_last_google_email');
                     if (lastEmail) options.queryParams = { login_hint: lastEmail };

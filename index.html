@@ -1771,8 +1771,13 @@
             document.getElementById('welcome-msg').style.display = 'none';
             chatMsgs.style.display = 'flex';
 
-            // Hiển thị đúng thứ tự thời gian: tin nhắn cũ ở trên, tin nhắn mới nhất ở dưới cùng
-            session.messages.forEach((msg, origIndex) => {
+            // Giữ nguyên thứ tự lưu trữ trong session.messages (cũ -> mới)
+            // Render giao diện từ mới nhất ở trên xuống cũ nhất ở dưới
+            const totalMsgs = session.messages.length;
+            const reversedMessages = session.messages.slice().reverse();
+
+            reversedMessages.forEach((msg, revIndex) => {
+                const origIndex = totalMsgs - 1 - revIndex;
                 let contentHtml = '';
                 if (msg.image) {
                     contentHtml += `<img src="${msg.image}" class="msg-image">`;
@@ -1809,8 +1814,8 @@
                 }
             });
 
-            // Cuộn xuống cuối để hiển thị tin nhắn mới nhất
-            chatMsgs.scrollTop = chatMsgs.scrollHeight;
+            // Mặc định cuộn lên đầu để hiển thị tin nhắn mới nhất
+            chatMsgs.scrollTop = 0;
             loadHistory(document.getElementById('history-search')?.value || '');
 
             if (window.renderMathInElement) {
@@ -2011,10 +2016,6 @@
                     role: item.sender === 'ai' ? 'assistant' : 'user',
                     content: String(item.text).slice(0, 6000)
                 }));
-            messages.unshift({
-                role: 'system',
-                content: 'Luôn ưu tiên trả lời bằng tiếng Việt tự nhiên khi người dùng giao tiếp bằng tiếng Việt, kể cả các tin nhắn ngắn như "ê", "?", "hả", "ok", "sao", "giúp". Nếu ngữ cảnh trước đó là tiếng Việt, tiếp tục trả lời bằng tiếng Việt. Không chuyển sang tiếng Anh chỉ vì có code, thuật ngữ kỹ thuật, tên API hoặc tên thư viện. Chỉ dùng ngôn ngữ khác khi người dùng yêu cầu rõ ràng hoặc thực sự giao tiếp bằng ngôn ngữ đó.'
-            });
             messages.push({ role: 'user', content: String(promptText || '').slice(0, 8000) });
 
             const controller = new AbortController();
@@ -2131,12 +2132,12 @@
             userInnerHtml += userAccountMeta;
             userBubble.innerHTML = userInnerHtml;
 
-            // Nối tin nhắn mới của người dùng xuống cuối khung chat
-            chatMsgs.appendChild(userBubble);
+            // Chèn tin nhắn mới của người dùng lên đầu khung chat
+            chatMsgs.prepend(userBubble);
             inputField.value = '';
             clearAttachedImage();
             clearAttachedFile();
-            chatMsgs.scrollTop = chatMsgs.scrollHeight;
+            chatMsgs.scrollTop = 0;
 
             const userTextNode = userBubble.querySelector('.user-text-target');
             if (userTextNode && text) {
@@ -2156,9 +2157,9 @@
             loadingBubble.id = loadingId;
             loadingBubble.innerHTML = `<div class="typewriter-content"><span style="color:#9c94ff">${loadingStatusText}</span><span class="thinking-dots"><i></i><i></i><i></i></span><span class="typewriter-cursor"></span></div>`;
 
-            // Nối câu trả lời AI ngay dưới tin nhắn vừa gửi ở cuối khung chat
-            chatMsgs.appendChild(loadingBubble);
-            chatMsgs.scrollTop = chatMsgs.scrollHeight;
+            // Chèn câu trả lời AI ngay dưới tin nhắn vừa gửi và phía trên các tin nhắn cũ
+            userBubble.after(loadingBubble);
+            chatMsgs.scrollTop = 0;
 
             let aiReply = "";
             try {
@@ -2210,7 +2211,7 @@
                                 ]
                             });
                         }
-                        chatMsgs.scrollTop = chatMsgs.scrollHeight;
+                        chatMsgs.scrollTop = 0;
                     });
                 }
             }
@@ -2309,7 +2310,7 @@
                 i = Math.min(i + chunk, safeText.length);
                 target.textContent = safeText.slice(0, i);
                 const parent = element.closest('#chat-messages');
-                if (parent) parent.scrollTop = parent.scrollHeight;
+                if (parent) parent.scrollTop = 0;
                 window.setTimeout(tick, speed);
             }
             tick();

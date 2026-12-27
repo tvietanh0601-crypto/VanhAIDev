@@ -1553,58 +1553,40 @@
         }
         // =======================================================
 
-        function cleanOAuthUrlFragment() {
-            const url = new URL(window.location.href);
-            let changed = false;
-            for (const key of ['code', 'state', 'error', 'error_description']) {
-                if (url.searchParams.has(key)) {
-                    url.searchParams.delete(key);
-                    changed = true;
-                }
-            }
-            if (url.hash === '#' || /access_token=|refresh_token=|error=/.test(url.hash)) {
-                url.hash = '';
-                changed = true;
-            }
-            if (changed) {
-                history.replaceState(history.state, '', url.pathname + url.search);
-            }
-        }
-
         window.onload = async function() {
             setTimeout(async () => {
                 const authScreen = document.getElementById('auth-screen');
                 const appMain = document.getElementById('app-main');
-                const hasOAuthParams = new URLSearchParams(window.location.search).has('code') ||
-                    /access_token=|refresh_token=|error=/.test(window.location.hash);
+                const callbackPending = sessionStorage.getItem('vanh_oauth_pending') === '1' &&
+                    (new URLSearchParams(window.location.search).has('code') || window.location.hash.includes('access_token'));
                 try {
-                    const session = await getSupabaseSession();
-                    if (session?.user) {
-                        sessionStorage.removeItem('vanh_oauth_pending');
-                        cleanOAuthUrlFragment();
-                        const email = session.user.email || 'User';
-                        localStorage.setItem('vanh_ai_current_user', email);
-                        const meta = session.user.user_metadata || {};
-                        const fullName = meta.full_name || meta.name || meta.user_name;
-                        const avatarUrl = meta.avatar_url || meta.picture || meta.photo_url;
-                        if (fullName) localStorage.setItem('vanh_ai_google_name', fullName);
-                        if (avatarUrl) localStorage.setItem('vanh_ai_google_picture', avatarUrl);
-                        if (session.user.app_metadata?.provider === 'google' || meta.iss?.includes('google')) {
-                            localStorage.setItem('vanh_ai_last_google_email', email);
+                    if (callbackPending) {
+                        // Allow only the OAuth redirect we initiated in this tab; normal visits always sign out.
+                        const session = await getSupabaseSession();
+                        if (session?.user) {
+                            sessionStorage.removeItem('vanh_oauth_pending');
+                            const email = session.user.email || 'User';
+                            localStorage.setItem('vanh_ai_current_user', email);
+                            if (session.user.app_metadata?.provider === 'google' || session.user.user_metadata?.iss?.includes('google')) {
+                                localStorage.setItem('vanh_ai_last_google_email', email);
+                            }
+                            await openApp(email);
+                            return;
                         }
-                        await openApp(email);
-                        return;
                     }
-                    if (hasOAuthParams) cleanOAuthUrlFragment();
-                    sessionStorage.removeItem('vanh_oauth_pending');
+                    // Remember the deep link before clearing any existing login session.
+                    const currentSlug = getConversationSlugFromUrl();
+                    if (currentSlug) sessionStorage.setItem('vanh_pending_conversation_slug', currentSlug);
+                    // A normal page entry must require a fresh authentication.
+                    await supabaseClient.auth.signOut({ scope: 'local' });
                     localStorage.removeItem('vanh_ai_current_user');
                     appMain.style.display = 'none';
                     authScreen.style.display = 'flex';
                     updateLastGoogleButton();
                 } catch (err) {
                     console.error('Khởi tạo đăng nhập thất bại:', err);
-                    appMain.style.display = 'none';
                     authScreen.style.display = 'flex';
+                    appMain.style.display = 'none';
                     updateLastGoogleButton();
                 }
             }, 250);

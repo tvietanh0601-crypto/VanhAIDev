@@ -64,6 +64,16 @@
       .download-app-home:focus-visible { outline: 2px solid #8bdcff; outline-offset: 4px; }
       .download-app-home .download-app-icon { font-size: 18px; line-height: 1; }
     </style>
+
+<style id="vanh-tet-auth-styles">
+#auth-screen{position:fixed!important;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;overflow:auto;padding:28px 22px;background:radial-gradient(ellipse at 25% 35%,#e21a1c 0%,#b90813 42%,#520710 100%);color:#fff4d1;font-family:Inter,system-ui,sans-serif}
+#auth-screen:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(circle at 12% 18%,#ffd66a 0 2px,transparent 3px),radial-gradient(circle at 78% 23%,#ffd66a 0 2px,transparent 3px),radial-gradient(circle at 55% 78%,#ffd66a 0 1px,transparent 2px);background-size:190px 170px,230px 210px,150px 180px}
+.tet-auth-shell{position:relative;width:min(1120px,100%);min-height:min(690px,calc(100vh - 56px));display:grid;grid-template-columns:1.12fr .88fr;align-items:center;gap:clamp(28px,6vw,90px);padding:clamp(28px,5vw,70px);border:1px solid rgba(255,215,120,.32);border-radius:28px;background:linear-gradient(125deg,rgba(120,0,10,.22),rgba(55,0,8,.12));box-shadow:0 25px 90px rgba(30,0,0,.32);overflow:hidden}
+.tet-countdown-panel{position:relative;z-index:1;padding:20px 0}.tet-eyebrow{font-size:12px;font-weight:800;letter-spacing:5px;color:#ffe18a}.tet-season{margin-top:22px;font-family:Georgia,serif;font-size:clamp(34px,4.5vw,58px);font-weight:700;font-style:italic;color:#ffe18a;text-shadow:0 4px 25px #7a1600}.tet-year{font-size:clamp(76px,10vw,126px);font-weight:900;line-height:1.05;letter-spacing:2px;color:#ffe58c;text-shadow:0 7px 24px rgba(70,0,0,.3)}.tet-wishes{margin-top:18px;font-family:Georgia,serif;font-size:clamp(15px,1.7vw,21px);color:#fff0c4}.tet-wishes span{color:#ffcf60;padding:0 6px}.tet-message{max-width:470px;margin:16px 0 34px;color:#ffe7d2;font-size:14px;line-height:1.8}.tet-countdown-label{margin-bottom:13px;font-size:11px;font-weight:800;letter-spacing:3px;color:#ffdc81}.tet-countdown{display:flex;align-items:center;gap:9px}.tet-countdown>i{font-style:normal;color:#ffd36a;font-weight:800}.tet-time{width:72px;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid rgba(255,215,120,.38);border-radius:15px;background:rgba(75,0,9,.34);box-shadow:inset 0 0 18px rgba(255,205,90,.07)}.tet-time strong{font-family:Georgia,serif;font-size:29px;color:#ffe58c;font-variant-numeric:tabular-nums}.tet-time span{margin-top:4px;font-size:9px;letter-spacing:1px;color:#ffdfad}.tet-login-panel{position:relative;z-index:1;display:flex;justify-content:center}.tet-login-card{position:relative;width:min(390px,100%);padding:34px 30px 28px;border:1px solid #f3d38b;border-radius:23px;background:linear-gradient(150deg,#fffdfa,#fff3e8);color:#1e293b;box-shadow:0 22px 60px rgba(50,0,0,.3);text-align:center;overflow:hidden}.tet-login-card:before,.tet-login-card:after{content:"";position:absolute;width:22px;height:22px;border-color:#e8b84e;border-style:solid}.tet-login-card:before{top:10px;left:10px;border-width:2px 0 0 2px}.tet-login-card:after{right:10px;bottom:10px;border-width:0 2px 2px 0}.tet-brand-mark{width:58px;height:58px;margin:0 auto 10px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,#e7b64e,#fff0b6);color:#9b1019;font-size:34px;font-weight:900;box-shadow:0 7px 18px rgba(170,90,0,.2)}.tet-blossom{position:absolute;right:20px;top:20px;font-size:19px;opacity:.7}.tet-login-kicker{font-size:10px;font-weight:900;letter-spacing:3px;color:#ad2630}.tet-login-card h2{margin:17px 0 5px;font-size:20px;letter-spacing:1px}.tet-login-subtitle{margin:0 0 20px;font-size:12px;color:#64748b}.tet-login-card .provider-login-list{display:flex;flex-direction:column;gap:11px}.tet-login-card .provider-login{width:100%;min-height:46px;border-radius:11px;cursor:pointer}.tet-login-card .auth-provider-note{margin-top:17px;font-size:11px;line-height:1.6;color:#64748b}.last-google-login{width:100%;display:flex;align-items:center;gap:12px;padding:11px 13px;margin:0 0 13px;border:1px solid #e4c47b;border-radius:12px;background:#fffaf0;color:#243044;text-align:left;cursor:pointer}.last-google-login[hidden],.tet-or[hidden]{display:none}.last-google-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#fff;font-size:20px;font-weight:800;color:#4285f4;box-shadow:0 1px 5px #0002}.last-google-copy{min-width:0;display:flex;flex:1;flex-direction:column;gap:3px}.last-google-copy b{font-size:12px}.last-google-copy small{font-size:11px;color:#64748b;overflow:hidden;text-overflow:ellipsis}.last-google-arrow{font-size:24px;color:#b7791f}.tet-or{display:flex;align-items:center;gap:9px;margin:5px 0 13px;color:#9a6b54;font-size:9px;letter-spacing:1.4px}.tet-or:before,.tet-or:after{content:"";height:1px;flex:1;background:#eadcc8}.tet-auth-footer{position:absolute;bottom:17px;left:20px;right:20px;text-align:center;color:#ffe2bc;font-size:11px;line-height:1.8}.tet-lantern{position:absolute;top:8px;font-size:32px;opacity:.55;filter:drop-shadow(0 0 12px #ffb52c)}.lantern-left{left:18px}.lantern-right{right:18px}
+@media(max-width:760px){#auth-screen{align-items:flex-start;padding:12px;overflow-y:auto}.tet-auth-shell{min-height:0;display:flex;flex-direction:column;gap:18px;padding:25px 17px 64px;border-radius:20px}.tet-countdown-panel{width:100%;padding:8px 0 0;text-align:center}.tet-eyebrow{font-size:10px;letter-spacing:3px}.tet-season{margin-top:10px;font-size:clamp(29px,8vw,42px)}.tet-year{font-size:clamp(66px,17vw,90px)}.tet-wishes{font-size:14px}.tet-message{margin:9px auto 18px;font-size:12px;max-width:340px}.tet-countdown-label{font-size:9px;letter-spacing:1.8px}.tet-countdown{justify-content:center;gap:5px}.tet-time{width:clamp(58px,18vw,70px);min-height:67px;border-radius:11px}.tet-time strong{font-size:25px}.tet-time span{font-size:8px}.tet-login-panel{width:100%}.tet-login-card{width:min(390px,100%);padding:23px 20px 20px}.tet-brand-mark{width:46px;height:46px;font-size:28px}.tet-login-card h2{font-size:17px;margin-top:12px}.tet-login-subtitle{margin-bottom:14px}.tet-login-card .provider-login{min-height:43px}.tet-auth-footer{bottom:7px;font-size:10px}.tet-lantern{font-size:23px}}
+@media(prefers-reduced-motion:no-preference){.tet-lantern{animation:tet-sway 3.5s ease-in-out infinite alternate}@keyframes tet-sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}}
+</style>
+
 </head>
 <body>
 
@@ -80,29 +90,46 @@
         </div>
     </div>
 
-    <!-- Màn hình Đăng nhập -->
-    <div id="auth-screen" style="display: none;">
-        <div class="auth-box">
-            <div class="auth-brand">
-                <div class="auth-logo"><span>V</span></div>
-                <div>
-                    <div class="auth-brand-title">Vanh AI</div>
-                    <div class="auth-brand-subtitle">Your intelligent desktop assistant</div>
-                </div>
-                <div class="secure-pill"><span></span> SECURE</div>
+    <!-- Màn hình đăng nhập Tết Đinh Mùi 2027 -->
+    <div id="auth-screen" style="display:none;">
+      <div class="tet-auth-shell">
+        <div class="tet-lantern lantern-left" aria-hidden="true">🏮</div>
+        <div class="tet-lantern lantern-right" aria-hidden="true">🏮</div>
+        <section class="tet-countdown-panel">
+          <div class="tet-eyebrow">✦ CHÚC MỪNG NĂM MỚI ✦</div>
+          <div class="tet-season">Xuân Đinh Mùi</div>
+          <div class="tet-year">2027</div>
+          <div class="tet-wishes">An khang <span>✿</span> Thịnh vượng <span>✿</span> Vạn sự như ý</div>
+          <p class="tet-message">Vanh AI Dev kính chúc bạn và gia đình một năm mới bình an, mạnh khỏe và tràn đầy niềm vui.</p>
+          <div class="tet-countdown-label">ĐẾM NGƯỢC ĐẾN GIAO THỪA</div>
+          <div class="tet-countdown" aria-live="off">
+            <div class="tet-time"><strong id="tet-days">--</strong><span>NGÀY</span></div>
+            <i>:</i><div class="tet-time"><strong id="tet-hours">--</strong><span>GIỜ</span></div>
+            <i>:</i><div class="tet-time"><strong id="tet-minutes">--</strong><span>PHÚT</span></div>
+            <i>:</i><div class="tet-time"><strong id="tet-seconds">--</strong><span>GIÂY</span></div>
+          </div>
+        </section>
+        <section class="tet-login-panel">
+          <div class="tet-login-card">
+            <div class="tet-brand-mark">V</div>
+            <div class="tet-blossom" aria-hidden="true">🌸 ✿ 🌸</div>
+            <div class="tet-login-kicker">VANH AI DEV</div>
+            <h2>ĐĂNG NHẬP HỆ THỐNG</h2>
+            <p class="tet-login-subtitle">Chào mừng bạn quay trở lại!</p>
+            <button id="last-google-login" class="last-google-login" type="button" onclick="continueWithLastGoogle()" hidden>
+              <span class="last-google-icon">G</span><span class="last-google-copy"><b>Tiếp tục với Google</b><small id="last-google-email"></small></span><span class="last-google-arrow">›</span>
+            </button>
+            <div class="tet-or" id="tet-or-divider" hidden><span>HOẶC ĐĂNG NHẬP BẰNG</span></div>
+            <div class="provider-login-list">
+              <button class="provider-login google" onclick="signInProvider('google')"><span class="provider-icon">G</span> Tiếp tục với Google</button>
+              <button class="provider-login apple" onclick="signInProvider('apple')"><span class="provider-icon">●</span> Tiếp tục với Apple</button>
+              <button class="provider-login facebook" onclick="signInProvider('facebook')"><span class="provider-icon">f</span> Tiếp tục với Facebook</button>
             </div>
-            <div class="auth-divider"><span>WELCOME BACK</span></div>
-            <div id="login-form">
-                <h2>Đăng nhập Vanh AI</h2>
-                <p>Dùng tài khoản mạng xã hội để đồng bộ trên mọi thiết bị</p>
-                <div class="provider-login-list">
-                    <button class="provider-login google" onclick="signInProvider('google')"><span class="provider-icon">G</span> Tiếp tục với Google</button>
-                    <button class="provider-login apple" onclick="signInProvider('apple')"><span class="provider-icon">●</span> Tiếp tục với Apple</button>
-                    <button class="provider-login facebook" onclick="signInProvider('facebook')"><span class="provider-icon">f</span> Tiếp tục với Facebook</button>
-                </div>
-                <div class="auth-provider-note">Vanh AI không sử dụng đăng nhập hoặc đăng ký bằng username/mật khẩu.</div>
-            </div>
-        </div>
+            <div class="auth-provider-note">Đăng nhập an toàn để đồng bộ cuộc trò chuyện trên các thiết bị.</div>
+          </div>
+        </section>
+        <footer class="tet-auth-footer"><div>Kỹ thuật: 0886272568</div><div>VanhAI Dev v1.0.1</div></footer>
+      </div>
     </div>
 
 
@@ -326,18 +353,15 @@
   <h1>Xin chào!</h1>
 
 <script>
-/* Vanh AI Dev PWA: register only on HTTPS/localhost. */
-(function () {
-  if (!("serviceWorker" in navigator)) return;
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
-      .catch(function (error) {
-        console.warn("Vanh AI Dev: không thể đăng ký Service Worker:", error);
-      });
+(function(){
+  if (!('serviceWorker' in navigator)) return;
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./service-worker.js', {scope:'./'})
+      .catch(function(error){ console.warn('Vanh AI Dev PWA:', error); });
   });
 })();
 </script>
-\n</body>
+</body>
 </html></textarea></div>
         <footer class="code-foot">
           <span class="code-hint">Tự đánh số dòng · Tự thụt lề · Đóng ngoặc/thẻ · Gợi ý mã bằng Ctrl + Space</span>
@@ -392,7 +416,7 @@
             const path = window.location.pathname;
             if (!path.startsWith(VANHAI_BASE_PATH)) return null;
             const tail = decodeURIComponent(path.slice(VANHAI_BASE_PATH.length)).replace(/\/$/, '');
-            return /^[a-f0-9]{24}$/i.test(tail) ? tail.toLowerCase() : null;
+            return /^[a-z0-9_-]{6,64}$/i.test(tail) ? tail : null;
         }
         function conversationUrl(session) {
             if (!session.shareSlug) session.shareSlug = createConversationSlug();
@@ -421,7 +445,7 @@
             document.title = session ? `${getSessionDisplayTitle(session)} | Vanh AI` : 'Vanh AI Desktop';
         }
         function showConversationAccessDenied() {
-            alert('Không thể truy cập cuộc trò chuyện này. Đường dẫn không tồn tại hoặc thuộc tài khoản khác.');
+            alert('tài khoản không hợp lệ');
             history.replaceState({vanhAI:true}, '', window.location.origin + VANHAI_BASE_PATH);
             document.title = 'Vanh AI Desktop';
             activeSessionId = null;
@@ -912,36 +936,67 @@
 
         window.onload = async function() {
             setTimeout(async () => {
+                const authScreen = document.getElementById('auth-screen');
+                const appMain = document.getElementById('app-main');
+                const callbackPending = sessionStorage.getItem('vanh_oauth_pending') === '1' &&
+                    (new URLSearchParams(window.location.search).has('code') || window.location.hash.includes('access_token'));
                 try {
-                    // Only restore the app if Supabase has a real session.
-                    const session = await getSupabaseSession();
-                    if (session && session.user) {
-                        const currentUser = session.user.email || localStorage.getItem('vanh_ai_current_user') || 'User';
-                        localStorage.setItem('vanh_ai_current_user', currentUser);
-                        await openApp(currentUser);
-                    } else {
-                        // Keep local chat data; remove only the stale login marker.
-                        localStorage.removeItem('vanh_ai_current_user');
-                        document.getElementById('auth-screen').style.display = 'flex';
-                        document.getElementById('app-main').style.display = 'none';
+                    if (callbackPending) {
+                        // Allow only the OAuth redirect we initiated in this tab; normal visits always sign out.
+                        const session = await getSupabaseSession();
+                        if (session?.user) {
+                            sessionStorage.removeItem('vanh_oauth_pending');
+                            const email = session.user.email || 'User';
+                            localStorage.setItem('vanh_ai_current_user', email);
+                            if (session.user.app_metadata?.provider === 'google' || session.user.user_metadata?.iss?.includes('google')) {
+                                localStorage.setItem('vanh_ai_last_google_email', email);
+                            }
+                            await openApp(email);
+                            return;
+                        }
                     }
+                    // Remember the deep link before clearing any existing login session.
+                    const currentSlug = getConversationSlugFromUrl();
+                    if (currentSlug) sessionStorage.setItem('vanh_pending_conversation_slug', currentSlug);
+                    // A normal page entry must require a fresh authentication.
+                    await supabaseClient.auth.signOut({ scope: 'local' });
+                    localStorage.removeItem('vanh_ai_current_user');
+                    appMain.style.display = 'none';
+                    authScreen.style.display = 'flex';
+                    updateLastGoogleButton();
                 } catch (err) {
-                    console.error('Supabase session restore failed:', err);
-                    document.getElementById('auth-screen').style.display = 'flex';
-                    document.getElementById('app-main').style.display = 'none';
+                    console.error('Khởi tạo đăng nhập thất bại:', err);
+                    authScreen.style.display = 'flex';
+                    appMain.style.display = 'none';
+                    updateLastGoogleButton();
                 }
-            }, 500);
+            }, 250);
         };
+
+        function updateLastGoogleButton() {
+            const email = localStorage.getItem('vanh_ai_last_google_email');
+            const button = document.getElementById('last-google-login');
+            const divider = document.getElementById('tet-or-divider');
+            const label = document.getElementById('last-google-email');
+            if (!button || !divider || !label) return;
+            button.hidden = !email;
+            divider.hidden = !email;
+            if (email) label.textContent = email;
+        }
+        window.continueWithLastGoogle = function() { window.signInProvider('google'); };
 
         // Provider-only authentication: Google, Apple and Facebook.
         window.signInProvider = async function(provider) {
             const allowed = ['google','apple','facebook'];
             if (!allowed.includes(provider)) return;
             try {
-                const { error } = await supabaseClient.auth.signInWithOAuth({
-                    provider,
-                    options: { redirectTo: window.location.origin + window.location.pathname }
-                });
+                sessionStorage.setItem('vanh_oauth_pending', '1');
+                const options = { redirectTo: window.location.origin + window.location.pathname };
+                if (provider === 'google') {
+                    const lastEmail = localStorage.getItem('vanh_ai_last_google_email');
+                    if (lastEmail) options.queryParams = { login_hint: lastEmail };
+                }
+                const { error } = await supabaseClient.auth.signInWithOAuth({ provider, options });
                 if (error) throw error;
             } catch (err) {
                 console.error('OAuth sign-in error:', err);
@@ -981,6 +1036,10 @@
         }
 
         async function openApp(username) {
+            const { data: authData } = await supabaseClient.auth.getUser();
+            const signedUser = authData?.user;
+            const provider = signedUser?.app_metadata?.provider;
+            if (provider === 'google') localStorage.setItem('vanh_ai_last_google_email', signedUser.email || username);
             const googleName = localStorage.getItem('vanh_ai_google_name');
             const googlePicture = localStorage.getItem('vanh_ai_google_picture');
 
@@ -1774,5 +1833,31 @@
         window.addEventListener('resize',()=>{if(document.getElementById('mathStudio')?.classList.contains('open'))resizeGeometryCanvas();});
 
     </script>
+
+<script>
+(function(){
+  const target = new Date('2027-02-06T00:00:00+07:00').getTime();
+  function tick(){
+    const distance = Math.max(0, target - Date.now());
+    const values = {
+      'tet-days': Math.floor(distance / 86400000),
+      'tet-hours': Math.floor((distance % 86400000) / 3600000),
+      'tet-minutes': Math.floor((distance % 3600000) / 60000),
+      'tet-seconds': Math.floor((distance % 60000) / 1000)
+    };
+    Object.entries(values).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=String(value).padStart(2,'0');});
+  }
+  tick(); setInterval(tick,1000);
+})();
+</script>
+<script>
+(function(){
+  if (!('serviceWorker' in navigator)) return;
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./service-worker.js', {scope:'./'})
+      .catch(function(error){ console.warn('Vanh AI Dev PWA:', error); });
+  });
+})();
+</script>
 </body>
 </html>

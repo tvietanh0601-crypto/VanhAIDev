@@ -9,7 +9,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#3b050c">
+    <meta name="theme-color" content="#071426">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta name="application-name" content="Vanh AI Dev">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -33,7 +34,7 @@
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/html-hint.min.js"></script>
-    <title>Vanh AI Desktop</title>
+    <title>Vanh AI Dev</title>
 <link rel="icon" type="image/jpeg" href="https://p19-flow-image-sign.ibyteimg.com/tos-mya-i-3rsxbfecgb/rc_gen_image/a58dffa89225417b94c3be8a2df0ab27.jpeg~tplv-0es2k971ck-downsize_wm_1_5_marc_b_3:RGwwMjExTkExRG8xMUFlVERLb0o=.png?rcl=202610251353401A4AEC40C254B1023401&rk3s=8e244e95&rrcfp=755f3169&x-expires=2108267638&x-signature=M8CKDbKCdtDmn5R3wZB5%2F3d3oPI%3D">
     
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -72,619 +73,6 @@
 .tet-countdown-panel{position:relative;z-index:1;padding:20px 0}.tet-eyebrow{font-size:12px;font-weight:800;letter-spacing:5px;color:#ffe18a}.tet-season{margin-top:22px;font-family:Georgia,serif;font-size:clamp(34px,4.5vw,58px);font-weight:700;font-style:italic;color:#ffe18a;text-shadow:0 4px 25px #7a1600}.tet-year{font-size:clamp(76px,10vw,126px);font-weight:900;line-height:1.05;letter-spacing:2px;color:#ffe58c;text-shadow:0 7px 24px rgba(70,0,0,.3)}.tet-wishes{margin-top:18px;font-family:Georgia,serif;font-size:clamp(15px,1.7vw,21px);color:#fff0c4}.tet-wishes span{color:#ffcf60;padding:0 6px}.tet-message{max-width:470px;margin:16px 0 34px;color:#ffe7d2;font-size:14px;line-height:1.8}.tet-countdown-label{margin-bottom:13px;font-size:11px;font-weight:800;letter-spacing:3px;color:#ffdc81}.tet-countdown{display:flex;align-items:center;gap:9px}.tet-countdown>i{font-style:normal;color:#ffd36a;font-weight:800}.tet-time{width:72px;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid rgba(255,215,120,.38);border-radius:15px;background:rgba(75,0,9,.34);box-shadow:inset 0 0 18px rgba(255,205,90,.07)}.tet-time strong{font-family:Georgia,serif;font-size:29px;color:#ffe58c;font-variant-numeric:tabular-nums}.tet-time span{margin-top:4px;font-size:9px;letter-spacing:1px;color:#ffdfad}.tet-login-panel{position:relative;z-index:1;display:flex;justify-content:center}.tet-login-card{position:relative;width:min(390px,100%);padding:34px 30px 28px;border:1px solid #f3d38b;border-radius:23px;background:linear-gradient(150deg,#fffdfa,#fff3e8);color:#1e293b;box-shadow:0 22px 60px rgba(50,0,0,.3);text-align:center;overflow:hidden}.tet-login-card:before,.tet-login-card:after{content:"";position:absolute;width:22px;height:22px;border-color:#e8b84e;border-style:solid}.tet-login-card:before{top:10px;left:10px;border-width:2px 0 0 2px}.tet-login-card:after{right:10px;bottom:10px;border-width:0 2px 2px 0}.tet-brand-mark{width:58px;height:58px;margin:0 auto 10px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,#e7b64e,#fff0b6);color:#9b1019;font-size:34px;font-weight:900;box-shadow:0 7px 18px rgba(170,90,0,.2)}.tet-blossom{position:absolute;right:20px;top:20px;font-size:19px;opacity:.7}.tet-login-kicker{font-size:10px;font-weight:900;letter-spacing:3px;color:#ad2630}.tet-login-card h2{margin:17px 0 5px;font-size:20px;letter-spacing:1px}.tet-login-subtitle{margin:0 0 20px;font-size:12px;color:#64748b}.tet-login-card .provider-login-list{display:flex;flex-direction:column;gap:11px}.tet-login-card .provider-login{width:100%;min-height:46px;border-radius:11px;cursor:pointer}.tet-login-card .auth-provider-note{margin-top:17px;font-size:11px;line-height:1.6;color:#64748b}.last-google-login{width:100%;display:flex;align-items:center;gap:12px;padding:11px 13px;margin:0 0 13px;border:1px solid #e4c47b;border-radius:12px;background:#fffaf0;color:#243044;text-align:left;cursor:pointer}.last-google-login[hidden],.tet-or[hidden]{display:none}.last-google-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#fff;font-size:20px;font-weight:800;color:#4285f4;box-shadow:0 1px 5px #0002}.last-google-copy{min-width:0;display:flex;flex:1;flex-direction:column;gap:3px}.last-google-copy b{font-size:12px}.last-google-copy small{font-size:11px;color:#64748b;overflow:hidden;text-overflow:ellipsis}.last-google-arrow{font-size:24px;color:#b7791f}.tet-or{display:flex;align-items:center;gap:9px;margin:5px 0 13px;color:#9a6b54;font-size:9px;letter-spacing:1.4px}.tet-or:before,.tet-or:after{content:"";height:1px;flex:1;background:#eadcc8}.tet-auth-footer{position:absolute;bottom:17px;left:20px;right:20px;text-align:center;color:#ffe2bc;font-size:11px;line-height:1.8}.tet-lantern{position:absolute;top:8px;font-size:32px;opacity:.55;filter:drop-shadow(0 0 12px #ffb52c)}.lantern-left{left:18px}.lantern-right{right:18px}
 @media(max-width:760px){#auth-screen{align-items:flex-start;padding:12px;overflow-y:auto}.tet-auth-shell{min-height:0;display:flex;flex-direction:column;gap:18px;padding:25px 17px 64px;border-radius:20px}.tet-countdown-panel{width:100%;padding:8px 0 0;text-align:center}.tet-eyebrow{font-size:10px;letter-spacing:3px}.tet-season{margin-top:10px;font-size:clamp(29px,8vw,42px)}.tet-year{font-size:clamp(66px,17vw,90px)}.tet-wishes{font-size:14px}.tet-message{margin:9px auto 18px;font-size:12px;max-width:340px}.tet-countdown-label{font-size:9px;letter-spacing:1.8px}.tet-countdown{justify-content:center;gap:5px}.tet-time{width:clamp(58px,18vw,70px);min-height:67px;border-radius:11px}.tet-time strong{font-size:25px}.tet-time span{font-size:8px}.tet-login-panel{width:100%}.tet-login-card{width:min(390px,100%);padding:23px 20px 20px}.tet-brand-mark{width:46px;height:46px;font-size:28px}.tet-login-card h2{font-size:17px;margin-top:12px}.tet-login-subtitle{margin-bottom:14px}.tet-login-card .provider-login{min-height:43px}.tet-auth-footer{bottom:7px;font-size:10px}.tet-lantern{font-size:23px}}
 @media(prefers-reduced-motion:no-preference){.tet-lantern{animation:tet-sway 3.5s ease-in-out infinite alternate}@keyframes tet-sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}}
-</style>
-
-
-<style id="vanh-tet-2027-global-theme">
-  /* =========================================================
-     VANH AI DEV - TẾT ĐINH MÙI 2027 GLOBAL THEME
-     Palette: Đỏ (#b90813, #9e0b16), Đỏ đô (#520710, #3a040b),
-              Vàng kim (#f5c85c, #e7b64e, #ffe18a), Trắng kem (#fff6e5, #fffdfa)
-     Preserves all original IDs, classes, JS handlers & CodeMirror dark theme.
-     ========================================================= */
-  :root {
-    --tet-red: #b90813;
-    --tet-red-bright: #d91e26;
-    --tet-crimson: #6e0812;
-    --tet-burgundy: #3b050c;
-    --tet-burgundy-deep: #240307;
-    --tet-gold: #f0c050;
-    --tet-gold-light: #ffe494;
-    --tet-gold-dark: #b8841c;
-    --tet-cream: #fff5e1;
-    --tet-cream-soft: #ffe8c8;
-    --tet-border: rgba(240, 192, 80, 0.28);
-    --tet-border-strong: rgba(240, 192, 80, 0.55);
-  }
-
-  /* Body & Intro */
-  html, body {
-    background: radial-gradient(circle at 20% 20%, #7d0c18 0%, #3b050c 55%, #240307 100%) !important;
-    color: var(--tet-cream) !important;
-  }
-
-  #intro-screen {
-    background: radial-gradient(ellipse at center, #b90813 0%, #520710 60%, #240307 100%) !important;
-  }
-  #intro-screen .intro-title {
-    color: var(--tet-gold-light) !important;
-    text-shadow: 0 4px 24px rgba(240, 192, 80, 0.45) !important;
-  }
-  #intro-screen .intro-dot {
-    background: var(--tet-gold) !important;
-    box-shadow: 0 0 18px var(--tet-gold-light) !important;
-  }
-
-  /* Subtle festive background motif (pointer-events: none so it never blocks clicks) */
-  #app-main {
-    background:
-      radial-gradient(circle at 8% 12%, rgba(255, 214, 106, 0.10) 0, transparent 22%),
-      radial-gradient(circle at 92% 88%, rgba(226, 26, 28, 0.16) 0, transparent 28%),
-      linear-gradient(145deg, #3f060d 0%, #2c0409 55%, #1f0206 100%) !important;
-    color: var(--tet-cream) !important;
-    position: relative;
-  }
-  #app-main::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    opacity: 0.14;
-    background-image:
-      radial-gradient(circle at 12% 18%, #ffd66a 0 1.8px, transparent 2.8px),
-      radial-gradient(circle at 82% 24%, #ffd66a 0 1.5px, transparent 2.5px),
-      radial-gradient(circle at 60% 78%, #ffd66a 0 1.2px, transparent 2.2px),
-      radial-gradient(circle at 28% 72%, #ffb52c 0 1.4px, transparent 2.4px);
-    background-size: 220px 200px, 260px 240px, 180px 190px, 210px 220px;
-  }
-
-  /* Subtle floating apricot blossom petals */
-  .tet-global-petal {
-    position: fixed;
-    top: -28px;
-    pointer-events: none;
-    z-index: 2;
-    font-size: 16px;
-    opacity: 0.48;
-    filter: drop-shadow(0 0 6px rgba(255, 214, 106, 0.4));
-    user-select: none;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .tet-global-petal {
-      animation: tetPetalFall linear infinite;
-    }
-    @keyframes tetPetalFall {
-      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0; }
-      12% { opacity: 0.55; }
-      85% { opacity: 0.4; }
-      100% { transform: translateY(105vh) translateX(28px) rotate(180deg); opacity: 0; }
-    }
-  }
-
-  /* Admin Welcome Toast */
-  .admin-welcome-card {
-    background: linear-gradient(135deg, #6e0812, #3b050c) !important;
-    border: 1px solid var(--tet-border-strong) !important;
-    color: var(--tet-cream) !important;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45), 0 0 24px rgba(240, 192, 80, 0.2) !important;
-  }
-  .admin-welcome-icon, .admin-welcome-title {
-    color: var(--tet-gold-light) !important;
-  }
-
-  /* ==================== SIDEBAR ==================== */
-  #appSidebar, sidebar#appSidebar {
-    position: relative;
-    z-index: 15;
-    background: linear-gradient(180deg, #4b0710 0%, #33040a 60%, #240307 100%) !important;
-    border-right: 1px solid var(--tet-border) !important;
-    color: var(--tet-cream) !important;
-    box-shadow: 6px 0 28px rgba(0, 0, 0, 0.28) !important;
-  }
-  #appSidebar .sidebar-header {
-    border-bottom: 1px solid var(--tet-border) !important;
-  }
-  #appSidebar .brand-mark {
-    background: linear-gradient(135deg, #e7b64e, #fff0b6) !important;
-    color: #9b1019 !important;
-    box-shadow: 0 0 16px rgba(240, 192, 80, 0.35) !important;
-  }
-  #appSidebar .brand-copy strong {
-    color: var(--tet-gold-light) !important;
-  }
-  #appSidebar .brand-copy span {
-    color: #f4cfa0 !important;
-  }
-  #appSidebar .online-dot {
-    background: #ffd66a !important;
-    box-shadow: 0 0 10px rgba(255, 214, 106, 0.85) !important;
-  }
-  #appSidebar .sidebar-close-btn {
-    color: var(--tet-gold-light) !important;
-    border-color: var(--tet-border) !important;
-  }
-  #appSidebar .new-chat-btn {
-    background: linear-gradient(120deg, #b90813 0%, #8e0812 100%) !important;
-    border: 1px solid var(--tet-border-strong) !important;
-    color: var(--tet-cream) !important;
-    box-shadow: 0 8px 20px rgba(185, 8, 19, 0.32) !important;
-  }
-  #appSidebar .new-chat-btn:hover {
-    background: linear-gradient(120deg, #d61521 0%, #a50b16 100%) !important;
-    box-shadow: 0 10px 24px rgba(240, 192, 80, 0.25) !important;
-  }
-  #appSidebar .new-chat-btn kbd {
-    background: rgba(36, 3, 7, 0.45) !important;
-    border: 1px solid var(--tet-border) !important;
-    color: var(--tet-gold-light) !important;
-  }
-  #appSidebar .history-search-wrap {
-    background: rgba(36, 3, 7, 0.55) !important;
-    border: 1px solid var(--tet-border) !important;
-  }
-  #appSidebar .history-search-wrap span {
-    color: var(--tet-gold) !important;
-  }
-  #appSidebar .history-search-wrap input {
-    color: var(--tet-cream) !important;
-  }
-  #appSidebar .history-search-wrap input::placeholder {
-    color: #d7b29d !important;
-  }
-  #appSidebar .history-clear-btn {
-    background: rgba(36, 3, 7, 0.55) !important;
-    border: 1px solid var(--tet-border) !important;
-    color: var(--tet-gold-light) !important;
-  }
-  #appSidebar .history-clear-btn:hover {
-    background: rgba(185, 8, 19, 0.45) !important;
-  }
-  #appSidebar .history-title {
-    color: var(--tet-gold) !important;
-  }
-  #appSidebar .history-item {
-    border: 1px solid transparent !important;
-    color: var(--tet-cream-soft) !important;
-  }
-  #appSidebar .history-item a {
-    color: var(--tet-cream-soft) !important;
-  }
-  #appSidebar .history-item:hover {
-    background: rgba(240, 192, 80, 0.12) !important;
-    border-color: var(--tet-border) !important;
-  }
-  #appSidebar .history-copy-link {
-    color: var(--tet-gold-light) !important;
-  }
-  #appSidebar .user-profile-box {
-    border-top: 1px solid var(--tet-border) !important;
-    background: rgba(36, 3, 7, 0.42) !important;
-  }
-  #appSidebar .user-avatar {
-    background: linear-gradient(135deg, #e7b64e, #ffe9a8) !important;
-    color: #8f0a13 !important;
-    border: 1px solid var(--tet-gold-light) !important;
-  }
-  #appSidebar .user-name {
-    color: var(--tet-cream) !important;
-  }
-  #appSidebar .logout-btn {
-    background: rgba(185, 8, 19, 0.35) !important;
-    border: 1px solid var(--tet-border-strong) !important;
-    color: var(--tet-gold-light) !important;
-  }
-  #appSidebar .logout-btn:hover {
-    background: #b90813 !important;
-    color: #fff !important;
-  }
-
-  /* ==================== MAIN CHAT & TOPBAR ==================== */
-  .main-chat {
-    position: relative;
-    z-index: 5;
-    background: transparent !important;
-  }
-  .chat-topbar {
-    background: rgba(59, 5, 12, 0.88) !important;
-    backdrop-filter: blur(12px) !important;
-    border-bottom: 1px solid var(--tet-border) !important;
-  }
-  #sidebarToggle {
-    background: rgba(185, 8, 19, 0.32) !important;
-    border: 1px solid var(--tet-border) !important;
-    color: var(--tet-gold-light) !important;
-  }
-  .chat-topbar-title .ai-status-icon {
-    background: linear-gradient(135deg, #e7b64e, #fff0b6) !important;
-    color: #9b1019 !important;
-  }
-  .chat-topbar-title strong {
-    color: var(--tet-gold-light) !important;
-  }
-  .chat-topbar-title span {
-    color: #f3d2a8 !important;
-  }
-  .mode-switch {
-    background: rgba(36, 3, 7, 0.65) !important;
-    border: 1px solid var(--tet-border) !important;
-  }
-  .mode-switch-btn {
-    color: var(--tet-cream-soft) !important;
-  }
-  .mode-switch-btn.active {
-    background: linear-gradient(120deg, #b90813, #8f0a13) !important;
-    color: var(--tet-gold-light) !important;
-    box-shadow: 0 0 12px rgba(240, 192, 80, 0.25) !important;
-  }
-  .math-launch, .code-launch {
-    background: rgba(110, 8, 18, 0.65) !important;
-    border: 1px solid var(--tet-border) !important;
-    color: var(--tet-gold-light) !important;
-  }
-  .math-launch:hover, .code-launch:hover {
-    background: rgba(185, 8, 19, 0.8) !important;
-    border-color: var(--tet-gold-light) !important;
-  }
-  .model-pill {
-    background: rgba(36, 3, 7, 0.65) !important;
-    border: 1px solid var(--tet-border) !important;
-  }
-  .model-pill i {
-    background: var(--tet-gold) !important;
-  }
-  .model-pill span {
-    color: var(--tet-cream-soft) !important;
-  }
-  .topbar-icon {
-    color: var(--tet-gold-light) !important;
-    border: 1px solid var(--tet-border) !important;
-    background: rgba(36, 3, 7, 0.45) !important;
-  }
-
-  /* ==================== WELCOME & MESSAGES ==================== */
-  .chat-body {
-    background: transparent !important;
-  }
-  .welcome-orb {
-    background: radial-gradient(circle at 35% 35%, #ffe699 0%, #e7b64e 38%, #b90813 100%) !important;
-    box-shadow: 0 0 42px rgba(240, 192, 80, 0.35), 0 0 22px rgba(185, 8, 19, 0.5) !important;
-  }
-  .welcome-orb span {
-    color: #fff8e6 !important;
-  }
-  .welcome-text {
-    color: var(--tet-gold-light) !important;
-    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35) !important;
-  }
-  .welcome-subtext {
-    color: var(--tet-cream-soft) !important;
-  }
-  .quick-prompts button {
-    background: rgba(82, 7, 16, 0.72) !important;
-    border: 1px solid var(--tet-border) !important;
-    color: var(--tet-cream) !important;
-  }
-  .quick-prompts button:hover {
-    background: rgba(185, 8, 19, 0.85) !important;
-    border-color: var(--tet-gold-light) !important;
-    color: #fff !important;
-  }
-  .download-app-home {
-    border-color: rgba(255, 224, 138, 0.6) !important;
-    background: linear-gradient(110deg, #b90813, #d48c1c) !important;
-    color: #fff8e6 !important;
-    box-shadow: 0 0 22px rgba(240, 192, 80, 0.25) !important;
-  }
-  .download-app-home:hover {
-    box-shadow: 0 0 30px rgba(240, 192, 80, 0.45) !important;
-  }
-
-  /* Message Bubbles */
-  .msg.user {
-    background: linear-gradient(135deg, #b90813 0%, #8a0912 100%) !important;
-    border: 1px solid rgba(255, 214, 106, 0.45) !important;
-    color: #fff9ec !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
-  }
-  .msg.ai {
-    background: rgba(58, 4, 11, 0.82) !important;
-    border: 1px solid var(--tet-border) !important;
-    color: var(--tet-cream) !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important;
-  }
-  .msg.ai a {
-    color: var(--tet-gold-light) !important;
-  }
-  .msg.ai pre, .msg.ai code {
-    background: #1a1216 !important;
-    color: #ffe8c8 !important;
-    border: 1px solid rgba(240, 192, 80, 0.22) !important;
-  }
-  .msg.ai .thinking-dots i {
-    background: var(--tet-gold-light) !important;
-  }
-
-  /* ==================== CHAT INPUT BOX ==================== */
-  .draw-input-box {
-    background: rgba(58, 4, 11, 0.92) !important;
-    border: 1px solid var(--tet-border-strong) !important;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38), 0 0 20px rgba(240, 192, 80, 0.12) !important;
-  }
-  #userInput {
-    color: var(--tet-cream) !important;
-    background: transparent !important;
-  }
-  #userInput::placeholder {
-    color: #dfb9a0 !important;
-  }
-  .attach-btn {
-    background: rgba(185, 8, 19, 0.42) !important;
-    border: 1px solid var(--tet-border) !important;
-    color: var(--tet-gold-light) !important;
-  }
-  .attach-btn:hover {
-    background: #b90813 !important;
-  }
-  .send-icon {
-    background: linear-gradient(135deg, #e7b64e, #c98617) !important;
-    color: #3a040b !important;
-    font-weight: 800 !important;
-    box-shadow: 0 4px 14px rgba(240, 192, 80, 0.32) !important;
-  }
-  .send-icon:hover {
-    background: linear-gradient(135deg, #ffe494, #e7b64e) !important;
-  }
-  #attachMenu {
-    background: #3d050c !important;
-    border: 1px solid var(--tet-border-strong) !important;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48) !important;
-  }
-  .attach-menu-btn {
-    color: var(--tet-cream) !important;
-  }
-  .attach-menu-btn:hover {
-    background: rgba(240, 192, 80, 0.16) !important;
-  }
-
-  /* ==================== VANH AI CONNECT (SOCIAL) ==================== */
-  #socialModePanel {
-    background: linear-gradient(145deg, #3f060d 0%, #260308 100%) !important;
-    color: var(--tet-cream) !important;
-  }
-  .social-rail {
-    background: rgba(58, 4, 11, 0.92) !important;
-    border-right: 1px solid var(--tet-border) !important;
-  }
-  .social-heading strong {
-    color: var(--tet-gold-light) !important;
-  }
-  .social-heading small, .social-section-label {
-    color: #f0c99d !important;
-  }
-  .social-online-dot {
-    background: var(--tet-gold) !important;
-    box-shadow: 0 0 10px var(--tet-gold) !important;
-  }
-  .social-tab {
-    color: var(--tet-cream-soft) !important;
-    border-color: var(--tet-border) !important;
-  }
-  .social-tab.active {
-    background: linear-gradient(120deg, #b90813, #8f0a13) !important;
-    color: var(--tet-gold-light) !important;
-    border-color: var(--tet-gold) !important;
-  }
-  .social-user-row {
-    background: rgba(82, 7, 16, 0.55) !important;
-    border: 1px solid var(--tet-border) !important;
-    color: var(--tet-cream) !important;
-  }
-  .social-user-row:hover {
-    background: rgba(185, 8, 19, 0.48) !important;
-  }
-  .social-avatar {
-    background: linear-gradient(135deg, #e7b64e, #ffe9a8) !important;
-    color: #8f0a13 !important;
-  }
-  .social-action {
-    background: rgba(185, 8, 19, 0.5) !important;
-    border: 1px solid var(--tet-border) !important;
-    color: var(--tet-gold-light) !important;
-  }
-  .social-account-foot {
-    border-top: 1px solid var(--tet-border) !important;
-    background: rgba(36, 3, 7, 0.55) !important;
-    color: var(--tet-cream-soft) !important;
-  }
-  .social-account-foot button {
-    background: rgba(185, 8, 19, 0.4) !important;
-    border: 1px solid var(--tet-border) !important;
-    color: var(--tet-gold-light) !important;
-  }
-  .social-conversation, .social-empty, .social-chat-view {
-    background: transparent !important;
-    color: var(--tet-cream) !important;
-  }
-  .social-chat-head {
-    background: rgba(58, 4, 11, 0.88) !important;
-    border-bottom: 1px solid var(--tet-border) !important;
-  }
-  .social-msg {
-    background: rgba(82, 7, 16, 0.8) !important;
-    border: 1px solid var(--tet-border) !important;
-    color: var(--tet-cream) !important;
-  }
-  .social-msg.mine {
-    background: linear-gradient(135deg, #b90813, #8f0a13) !important;
-    border-color: var(--tet-border-strong) !important;
-  }
-  .social-send-form {
-    background: rgba(58, 4, 11, 0.92) !important;
-    border-top: 1px solid var(--tet-border) !important;
-  }
-  #socialMessageInput {
-    background: rgba(36, 3, 7, 0.65) !important;
-    border: 1px solid var(--tet-border) !important;
-    color: var(--tet-cream) !important;
-  }
-  .social-send-form button[type="submit"] {
-    background: linear-gradient(135deg, #e7b64e, #c98617) !important;
-    color: #3a040b !important;
-    font-weight: 700 !important;
-  }
-
-  /* ==================== MATH STUDIO ==================== */
-  #mathStudio .math-window {
-    background: linear-gradient(155deg, #4b0710 0%, #2b0409 100%) !important;
-    border: 1px solid var(--tet-border-strong) !important;
-    color: var(--tet-cream) !important;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55) !important;
-  }
-  #mathStudio .math-head {
-    border-bottom: 1px solid var(--tet-border) !important;
-    background: rgba(36, 3, 7, 0.45) !important;
-  }
-  #mathStudio .math-head strong {
-    color: var(--tet-gold-light) !important;
-  }
-  #mathStudio .math-close {
-    background: rgba(185, 8, 19, 0.45) !important;
-    border: 1px solid var(--tet-border) !important;
-    color: var(--tet-gold-light) !important;
-  }
-  #mathStudio .math-tab {
-    color: var(--tet-cream-soft) !important;
-    border-color: var(--tet-border) !important;
-  }
-  #mathStudio .math-tab.active {
-    background: linear-gradient(120deg, #b90813, #8f0a13) !important;
-    color: var(--tet-gold-light) !important;
-  }
-  #mathStudio .calc-display {
-    background: rgba(36, 3, 7, 0.72) !important;
-    border: 1px solid var(--tet-border-strong) !important;
-    color: var(--tet-gold-light) !important;
-  }
-  #mathStudio .calc-latex-preview, #mathStudio .calc-result {
-    background: rgba(36, 3, 7, 0.52) !important;
-    border: 1px solid var(--tet-border) !important;
-    color: var(--tet-cream) !important;
-  }
-  #mathStudio .calc-key {
-    background: rgba(82, 7, 16, 0.78) !important;
-    border: 1px solid var(--tet-border) !important;
-    color: var(--tet-cream) !important;
-  }
-  #mathStudio .calc-key:hover {
-    background: rgba(185, 8, 19, 0.85) !important;
-  }
-  #mathStudio .calc-key.op {
-    background: rgba(110, 8, 18, 0.9) !important;
-    color: var(--tet-gold-light) !important;
-  }
-  #mathStudio .calc-key.equal {
-    background: linear-gradient(135deg, #e7b64e, #c98617) !important;
-    color: #3a040b !important;
-    font-weight: 800 !important;
-  }
-  #mathStudio .board-tool {
-    background: rgba(82, 7, 16, 0.78) !important;
-    border: 1px solid var(--tet-border) !important;
-    color: var(--tet-cream) !important;
-  }
-  #mathStudio .board-tool.active {
-    background: linear-gradient(120deg, #b90813, #8f0a13) !important;
-    color: var(--tet-gold-light) !important;
-    border-color: var(--tet-gold) !important;
-  }
-  #mathStudio #geometryCanvas {
-    background: #fffaf0 !important;
-    border: 2px solid var(--tet-border-strong) !important;
-  }
-  #mathStudio .board-side textarea, #mathStudio .board-measure {
-    background: rgba(36, 3, 7, 0.65) !important;
-    border: 1px solid var(--tet-border) !important;
-    color: var(--tet-cream) !important;
-  }
-  #mathStudio .board-action {
-    background: linear-gradient(135deg, #e7b64e, #c98617) !important;
-    color: #3a040b !important;
-    font-weight: 800 !important;
-  }
-
-  /* ==================== CODE PLACE (Dark editor preserved) ==================== */
-  #codePlace .code-window {
-    background: linear-gradient(155deg, #3b050c 0%, #240307 100%) !important;
-    border: 1px solid var(--tet-border-strong) !important;
-    color: var(--tet-cream) !important;
-  }
-  #codePlace .code-head {
-    background: rgba(36, 3, 7, 0.6) !important;
-    border-bottom: 1px solid var(--tet-border) !important;
-  }
-  #codePlace .code-head strong {
-    color: var(--tet-gold-light) !important;
-  }
-  #codePlace .code-close {
-    background: rgba(185, 8, 19, 0.45) !important;
-    border: 1px solid var(--tet-border) !important;
-    color: var(--tet-gold-light) !important;
-  }
-  #codePlace .code-toolbar {
-    background: rgba(58, 4, 11, 0.85) !important;
-    border-bottom: 1px solid var(--tet-border) !important;
-    color: var(--tet-cream-soft) !important;
-  }
-  #codePlace #codeLanguage {
-    background: #240307 !important;
-    border: 1px solid var(--tet-border-strong) !important;
-    color: var(--tet-gold-light) !important;
-  }
-  #codePlace .code-file-name {
-    color: var(--tet-gold-light) !important;
-  }
-  /* Keep CodeMirror dark for comfortable code reading */
-  #codePlace .code-editor-wrap, #codePlace .CodeMirror {
-    background: #1b1b1e !important;
-    color: #f4f4f6 !important;
-  }
-  #codePlace .code-foot {
-    background: rgba(36, 3, 7, 0.72) !important;
-    border-top: 1px solid var(--tet-border) !important;
-    color: var(--tet-cream-soft) !important;
-  }
-  #codePlace .code-send {
-    background: linear-gradient(135deg, #e7b64e, #c98617) !important;
-    color: #3a040b !important;
-    font-weight: 800 !important;
-  }
-
-  /* ==================== GLOBAL FOOTER INFO ==================== */
-  .tet-app-footer {
-    text-align: center;
-    font-size: 11px;
-    line-height: 1.5;
-    color: rgba(255, 228, 148, 0.82);
-    padding: 6px 12px 10px;
-    pointer-events: auto;
-    flex-shrink: 0;
-  }
-
-  /* Responsive polish */
-  @media (max-width: 640px) {
-    .chat-topbar {
-      padding-left: 10px !important;
-      padding-right: 10px !important;
-    }
-    .tet-global-petal {
-      font-size: 13px;
-    }
-    .tet-app-footer {
-      font-size: 10px;
-      padding: 4px 8px 6px;
-    }
-  }
 </style>
 
 </head>
@@ -748,11 +136,6 @@
 
     <!-- Giao diện chính -->
     <div class="app-container" id="app-main" style="display: none;">
-        <div class="tet-global-petal" style="left:8%;animation-duration:13s;animation-delay:0s" aria-hidden="true">✿</div>
-        <div class="tet-global-petal" style="left:26%;animation-duration:17s;animation-delay:3s" aria-hidden="true">🌸</div>
-        <div class="tet-global-petal" style="left:62%;animation-duration:15s;animation-delay:1.5s" aria-hidden="true">✿</div>
-        <div class="tet-global-petal" style="left:86%;animation-duration:19s;animation-delay:4.5s" aria-hidden="true">🌸</div>
-
         <div id="sidebarBackdrop" onclick="closeSidebarTools()" aria-hidden="true"></div>
         <sidebar id="appSidebar">
             <div class="sidebar-header">
@@ -853,7 +236,6 @@
                     </div>
                 </div>
             </div>
-            <footer class="tet-app-footer">Kỹ thuật: 0886272568 · VanhAI Dev v1.0.1</footer>
         </div>
     <!-- Vanh AI Social: danh bạ, lời mời và trò chuyện riêng -->
     <section id="socialModePanel" aria-label="Tin nhắn Vanh AI">
@@ -975,7 +357,7 @@
 (function(){
   if (!('serviceWorker' in navigator)) return;
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('./service-worker.js', {scope:'./'})
+    navigator.serviceWorker.register('./sw.js', {scope:'./'})
       .catch(function(error){ console.warn('Vanh AI Dev PWA:', error); });
   });
 })();
@@ -1026,17 +408,24 @@
             crypto.getRandomValues(bytes);
             return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
         }
+        // GitHub Pages serves 404.html for nested conversation URLs. That page
+        // returns the route here as ?vanh_route=<slug>; restore it before parsing.
+        (function restoreGithubPagesRoute() {
+            const params = new URLSearchParams(window.location.search);
+            const route = params.get('vanh_route');
+            if (route && /^[a-z0-9_-]{6,64}$/i.test(route)) {
+                const cleanUrl = new URL(window.location.href);
+                cleanUrl.searchParams.delete('vanh_route');
+                const basePath = cleanUrl.pathname.endsWith('/')
+                    ? cleanUrl.pathname
+                    : cleanUrl.pathname.slice(0, cleanUrl.pathname.lastIndexOf('/') + 1);
+                cleanUrl.pathname = basePath + encodeURIComponent(route);
+                history.replaceState({vanhAI:true, restoredFrom404:true}, '', cleanUrl);
+            }
+        })();
+
         function getVanhAIBasePath() {
             const path = window.location.pathname;
-            const repoMatch = path.match(/^(\/VanhAIDev\/)/i);
-            if (repoMatch) return repoMatch[1];
-            const parts = path.split('/').filter(Boolean);
-            if (parts.length > 0 && !parts[parts.length - 1].includes('.') && parts.length === 1) {
-                return '/';
-            }
-            if (parts.length >= 2 && !parts[parts.length - 1].includes('.')) {
-                return '/' + parts.slice(0, -1).join('/') + '/';
-            }
             return path.endsWith('/') ? path : path.slice(0, path.lastIndexOf('/') + 1);
         }
         const VANHAI_BASE_PATH = getVanhAIBasePath();
@@ -1072,8 +461,8 @@
             else history.pushState({vanhAI:true}, '', target);
             document.title = session ? `${getSessionDisplayTitle(session)} | Vanh AI` : 'Vanh AI Desktop';
         }
-        function showConversationAccessDenied(message) {
-            alert(message || 'Không tìm thấy cuộc trò chuyện hoặc tài khoản hiện tại không có quyền truy cập.');
+        function showConversationAccessDenied() {
+            alert('tài khoản không hợp lệ');
             history.replaceState({vanhAI:true}, '', window.location.origin + VANHAI_BASE_PATH);
             document.title = 'Vanh AI Desktop';
             activeSessionId = null;
@@ -1083,25 +472,15 @@
             document.getElementById('welcome-msg').style.display = 'block';
         }
         async function openConversationFromCurrentUrl() {
-            let slug = getConversationSlugFromUrl();
-            const pendingSlug = sessionStorage.getItem('vanh_pending_conversation_slug');
-            if (!slug && pendingSlug) {
-                slug = pendingSlug;
-                history.replaceState({vanhAI:true}, '', window.location.origin + VANHAI_BASE_PATH + slug);
-            }
-            if (pendingSlug) {
-                sessionStorage.removeItem('vanh_pending_conversation_slug');
-            }
+            const slug = getConversationSlugFromUrl();
             if (!slug) {
                 // Base URL means "keep the current view". Do not call startNewChat here:
                 // the first cloud sync can finish while an answer is being generated.
-                if (window.location.pathname !== VANHAI_BASE_PATH && !window.location.pathname.endsWith('/index.html')) {
-                    showConversationAccessDenied('Đường dẫn cuộc trò chuyện không hợp lệ.');
-                }
+                if (window.location.pathname !== VANHAI_BASE_PATH) showConversationAccessDenied();
                 return;
             }
 
-            let index = currentChatSessions.findIndex(item => item.shareSlug === slug || item.cloudId === slug || item.conversationId === slug);
+            let index = currentChatSessions.findIndex(item => item.shareSlug === slug);
 
             // A deep link may be opened on a device that has never loaded this chat.
             // If it is not in memory, fetch it from the signed-in user's own Supabase rows.
@@ -1112,7 +491,7 @@
                         .from('chat_history')
                         .select('conversation_id,share_slug,title,messages,updated_at')
                         .eq('user_id', user.id)
-                        .or(`share_slug.eq.${slug},conversation_id.eq.${slug}`)
+                        .eq('share_slug', slug)
                         .maybeSingle();
 
                     if (error) throw error;
@@ -1629,9 +1008,7 @@
             if (!allowed.includes(provider)) return;
             try {
                 sessionStorage.setItem('vanh_oauth_pending', '1');
-                const pendingSlug = getConversationSlugFromUrl() || sessionStorage.getItem('vanh_pending_conversation_slug');
-                if (pendingSlug) sessionStorage.setItem('vanh_pending_conversation_slug', pendingSlug);
-                const options = { redirectTo: window.location.origin + VANHAI_BASE_PATH + (pendingSlug || '') };
+                const options = { redirectTo: window.location.origin + window.location.pathname };
                 if (provider === 'google') {
                     const lastEmail = localStorage.getItem('vanh_ai_last_google_email');
                     if (lastEmail) options.queryParams = { login_hint: lastEmail };
@@ -1792,8 +1169,13 @@
             document.getElementById('welcome-msg').style.display = 'none';
             chatMsgs.style.display = 'flex';
 
-            // Hiển thị đúng thứ tự thời gian: tin nhắn cũ ở trên, tin nhắn mới nhất ở dưới cùng
-            session.messages.forEach((msg, origIndex) => {
+            // Giữ nguyên thứ tự lưu trữ trong session.messages (cũ -> mới)
+            // Render giao diện từ mới nhất ở trên xuống cũ nhất ở dưới
+            const totalMsgs = session.messages.length;
+            const reversedMessages = session.messages.slice().reverse();
+
+            reversedMessages.forEach((msg, revIndex) => {
+                const origIndex = totalMsgs - 1 - revIndex;
                 let contentHtml = '';
                 if (msg.image) {
                     contentHtml += `<img src="${msg.image}" class="msg-image">`;
@@ -1830,8 +1212,8 @@
                 }
             });
 
-            // Cuộn xuống cuối để hiển thị tin nhắn mới nhất
-            chatMsgs.scrollTop = chatMsgs.scrollHeight;
+            // Mặc định cuộn lên đầu để hiển thị tin nhắn mới nhất
+            chatMsgs.scrollTop = 0;
             loadHistory(document.getElementById('history-search')?.value || '');
 
             if (window.renderMathInElement) {
@@ -2032,10 +1414,6 @@
                     role: item.sender === 'ai' ? 'assistant' : 'user',
                     content: String(item.text).slice(0, 6000)
                 }));
-            messages.unshift({
-                role: 'system',
-                content: 'Luôn ưu tiên trả lời bằng tiếng Việt tự nhiên khi người dùng giao tiếp bằng tiếng Việt, kể cả các tin nhắn ngắn như "ê", "?", "hả", "ok", "sao", "giúp". Nếu ngữ cảnh trước đó là tiếng Việt, tiếp tục trả lời bằng tiếng Việt. Không chuyển sang tiếng Anh chỉ vì có code, thuật ngữ kỹ thuật, tên API hoặc tên thư viện. Chỉ dùng ngôn ngữ khác khi người dùng yêu cầu rõ ràng hoặc thực sự giao tiếp bằng ngôn ngữ đó.'
-            });
             messages.push({ role: 'user', content: String(promptText || '').slice(0, 8000) });
 
             const controller = new AbortController();
@@ -2152,12 +1530,12 @@
             userInnerHtml += userAccountMeta;
             userBubble.innerHTML = userInnerHtml;
 
-            // Nối tin nhắn mới của người dùng xuống cuối khung chat
-            chatMsgs.appendChild(userBubble);
+            // Chèn tin nhắn mới của người dùng lên đầu khung chat
+            chatMsgs.prepend(userBubble);
             inputField.value = '';
             clearAttachedImage();
             clearAttachedFile();
-            chatMsgs.scrollTop = chatMsgs.scrollHeight;
+            chatMsgs.scrollTop = 0;
 
             const userTextNode = userBubble.querySelector('.user-text-target');
             if (userTextNode && text) {
@@ -2177,9 +1555,9 @@
             loadingBubble.id = loadingId;
             loadingBubble.innerHTML = `<div class="typewriter-content"><span style="color:#9c94ff">${loadingStatusText}</span><span class="thinking-dots"><i></i><i></i><i></i></span><span class="typewriter-cursor"></span></div>`;
 
-            // Nối câu trả lời AI ngay dưới tin nhắn vừa gửi ở cuối khung chat
-            chatMsgs.appendChild(loadingBubble);
-            chatMsgs.scrollTop = chatMsgs.scrollHeight;
+            // Chèn câu trả lời AI ngay dưới tin nhắn vừa gửi và phía trên các tin nhắn cũ
+            userBubble.after(loadingBubble);
+            chatMsgs.scrollTop = 0;
 
             let aiReply = "";
             try {
@@ -2231,7 +1609,7 @@
                                 ]
                             });
                         }
-                        chatMsgs.scrollTop = chatMsgs.scrollHeight;
+                        chatMsgs.scrollTop = 0;
                     });
                 }
             }
@@ -2330,7 +1708,7 @@
                 i = Math.min(i + chunk, safeText.length);
                 target.textContent = safeText.slice(0, i);
                 const parent = element.closest('#chat-messages');
-                if (parent) parent.scrollTop = parent.scrollHeight;
+                if (parent) parent.scrollTop = 0;
                 window.setTimeout(tick, speed);
             }
             tick();
@@ -2493,9 +1871,12 @@
 (function(){
   if (!('serviceWorker' in navigator)) return;
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('./service-worker.js', {scope:'./'})
-      .catch(function(error){ console.warn('Vanh AI Dev PWA:', error); });
-  });
+    navigator.serviceWorker.register('./sw.js', {scope:'./'})
+      .then(function(registration){
+        registration.update().catch(function(){});
+      })
+      .catch(function(error){ console.warn('Vanh AI Dev Service Worker:', error); });
+  }, { once: true });
 })();
 </script>
 </body>

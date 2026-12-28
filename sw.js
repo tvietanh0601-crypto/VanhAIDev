@@ -1,93 +1,24 @@
-const CACHE_VERSION = "vanh-ai-v2026-12-27-1";
-const STATIC_CACHE = `static-${CACHE_VERSION}`;
-const HTML_CACHE = `html-${CACHE_VERSION}`;
-
-// Chỉ đưa các file cốt lõi thực sự tồn tại trên GitHub Pages (/VanhAIDev/)
-const CORE_ASSETS = [
-  "./",
-  "./index.html"
-];
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(STATIC_CACHE).then((cache) => cache.addAll(CORE_ASSETS))
-  );
-  // Kích hoạt SW mới ngay khi tải xong, không chờ đóng hết tab cũ
-  self.skipWaiting();
-});
-
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    (async () => {
-      const keys = await caches.keys();
-      const validCaches = new Set([STATIC_CACHE, HTML_CACHE]);
-
-      await Promise.all(
-        keys
-          .filter((key) => !validCaches.has(key))
-          .map((key) => caches.delete(key))
-      );
-
-      // Chiếm quyền điều khiển các tab đang mở ngay lập tức
-      await self.clients.claim();
-    })()
-  );
-});
-
-function isHtmlRequest(request) {
-  return (
-    request.mode === "navigate" ||
-    (request.method === "GET" &&
-      (request.headers.get("accept") || "").includes("text/html"))
-  );
-}
-
-function isSameOrigin(request) {
-  return new URL(request.url).origin === self.location.origin;
-}
-
-self.addEventListener("fetch", (event) => {
-  const { request } = event;
-  if (request.method !== "GET" || !isSameOrigin(request)) return;
-
-  // 1. HTML / điều hướng: luôn ưu tiên mạng (network-first)
-  if (isHtmlRequest(request)) {
-    event.respondWith(
-      (async () => {
-        const htmlCache = await caches.open(HTML_CACHE);
-        try {
-          const networkResponse = await fetch(
-            new Request(request, { cache: "no-store" })
-          );
-          if (networkResponse && networkResponse.ok) {
-            htmlCache.put(request, networkResponse.clone());
-          }
-          return networkResponse;
-        } catch {
-          const cached = await htmlCache.match(request);
-          return cached || (await caches.match("./index.html")) || Response.error();
-        }
-      })()
-    );
-    return;
-  }
-
-  // 2. Tài nguyên tĩnh cùng origin: stale-while-revalidate
-  event.respondWith(
-    (async () => {
-      const staticCache = await caches.open(STATIC_CACHE);
-      const cached = await staticCache.match(request);
-
-      const networkPromise = fetch(request)
-        .then((response) => {
-          if (response && response.ok) {
-            staticCache.put(request, response.clone());
-          }
-          return response;
-        })
-        .catch(() => null);
-
-      return cached || (await networkPromise) || Response.error();
-    })()
-  );
+const VERSION="vanh-ai-2026-12-28-2";
+const STATIC_CACHE=`vanh-static-${VERSION}`;
+const HTML_CACHE=`vanh-html-${VERSION}`;
+const OWNED_PREFIX="vanh-";
+self.addEventListener("install",e=>e.waitUntil((async()=>{await caches.open(STATIC_CACHE);await self.skipWaiting()})()));
+self.addEventListener("activate",e=>e.waitUntil((async()=>{
+ const keys=await caches.keys();
+ await Promise.all(keys.filter(k=>k.startsWith(OWNED_PREFIX)&&k!==STATIC_CACHE&&k!==HTML_CACHE).map(k=>caches.delete(k)));
+ await self.clients.claim();
+})()));
+const sameOrigin=u=>u.origin===self.location.origin;
+const htmlRequest=r=>r.mode==="navigate"||(r.headers.get("accept")||"").includes("text/html");
+const bypass=(u,r)=>r.method!=="GET"||/\/(auth|rest|storage|functions|realtime)\//i.test(u.pathname)||/\/(sw|service-worker)\.js$/i.test(u.pathname);
+self.addEventListener("fetch",e=>{
+ const r=e.request,u=new URL(r.url);if(!sameOrigin(u)||bypass(u,r))return;
+ if(htmlRequest(r)){
+  e.respondWith((async()=>{const c=await caches.open(HTML_CACHE);try{
+   const n=await fetch(new Request(r,{cache:"no-store"}));if(n.ok&&n.type!=="opaque")await c.put(r,n.clone());return n;
+  }catch(_){return await c.match(r)||await c.match(new URL("./",self.registration.scope).href)||Response.error()}})());return;
+ }
+ e.respondWith((async()=>{const c=await caches.open(STATIC_CACHE);try{
+  const n=await fetch(r,{cache:"no-store"});if(n.ok&&n.type!=="opaque")await c.put(r,n.clone());return n;
+ }catch(_){return await c.match(r)||Response.error()}})());
 });

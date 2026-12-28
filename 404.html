@@ -1,3 +1,36 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Đang mở Vanh AI Dev</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#071426;color:#eaf4ff;font:15px system-ui}main{max-width:440px;margin:24px;padding:28px;border:1px solid #294765;border-radius:18px;background:#10243b;text-align:center}p{color:#b8cce0}</style></head><body><main><h2>Đang mở Vanh AI Dev…</h2><p>Đang khôi phục đường dẫn cuộc trò chuyện.</p></main><script>
-(function(){var base="/VanhAIDev/";var path=location.pathname;var tail=path.startsWith(base)?path.slice(base.length).replace(/\/+$/,""):"";var q=new URLSearchParams(location.search);if(tail&&/^[a-z0-9_-]{6,64}$/i.test(tail))q.set("vanh_route",tail);location.replace(base+(q.toString()?"?"+q.toString():"")+location.hash)})();
-</script></body></html>
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Đang mở cuộc trò chuyện · Vanh AI Dev</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#071426;color:#eaf2ff}
+    *{box-sizing:border-box}body{min-height:100vh;margin:0;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 35%,#12365b,#071426 68%)}
+    main{text-align:center;max-width:460px;padding:32px;border:1px solid #2a5575;border-radius:20px;background:#0b1d32eF;box-shadow:0 20px 70px #0008}
+    .mark{width:54px;height:54px;margin:0 auto 16px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(135deg,#168bdc,#536dff);font-size:28px}
+    h1{font-size:19px;margin:0 0 8px}p{color:#aebbd0;font-size:14px;line-height:1.6;margin:0}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark">✦</div>
+    <h1>Đang mở Vanh AI Dev…</h1>
+    <p>Đang khôi phục đường dẫn cuộc trò chuyện của bạn.</p>
+  </main>
+  <script>
+    (function () {
+      var basePath = '/VanhAIDev/';
+      var path = window.location.pathname;
+      var slug = path.startsWith(basePath) ? path.slice(basePath.length).replace(/\/$/, '') : '';
+      if (/^[a-z0-9_-]{6,64}$/i.test(slug)) {
+        try { sessionStorage.setItem('vanh_pending_conversation_slug', slug); } catch (_) {}
+      }
+      // Return to the app root. index.html restores the saved slug after OAuth
+      // and opens the conversation only after Supabase history has loaded.
+      window.location.replace(window.location.origin + basePath);
+    })();
+  </script>
+</body>
+</html>

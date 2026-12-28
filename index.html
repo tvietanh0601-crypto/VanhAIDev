@@ -5,7 +5,7 @@
 
 <!-- starting coding -->
 <!DOCTYPE html>
-<html lang="vi" translate="yes">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -112,6 +112,192 @@
 }
 @media (max-width: 640px) {
   #chatInputBox .input-row #userInput { max-height: 140px; }
+}
+</style>
+
+
+<!-- Vanh AI Dev - Tet 2027 theme for the authenticated application.
+     Scoped to #app-main and feature windows; preserves the login screen and editor surfaces. -->
+<style id="vanh-tet-app-theme">
+:root{
+  --vanh-tet-red-950:#190308;--vanh-tet-red-900:#28050b;--vanh-tet-red-850:#35070d;
+  --vanh-tet-red-800:#470910;--vanh-tet-red-700:#650d16;--vanh-tet-red-600:#8f111b;
+  --vanh-tet-gold:#f2c96d;--vanh-tet-gold-soft:#ffe7a6;--vanh-tet-cream:#fff3d5;
+}
+#app-main{
+  color:var(--vanh-tet-cream)!important;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(153,20,29,.34),transparent 58%),
+    radial-gradient(ellipse at 85% 90%,rgba(92,8,18,.32),transparent 48%),
+    linear-gradient(135deg,#190308 0%,#31070d 48%,#21040a 100%)!important;
+}
+#app-main .main-chat,#app-main .chat-body{
+  background:transparent!important;color:var(--vanh-tet-cream)!important;
+}
+#app-main #appSidebar{
+  background:linear-gradient(180deg,#35070d 0%,#26050b 100%)!important;
+  color:#ffedc7!important;border-right:1px solid rgba(242,201,109,.28)!important;
+  box-shadow:8px 0 28px rgba(12,0,2,.22)!important;
+}
+#app-main .sidebar-header,#app-main .chat-topbar{
+  background:linear-gradient(100deg,rgba(83,8,17,.97),rgba(48,5,12,.97))!important;
+  border-color:rgba(242,201,109,.24)!important;
+}
+#app-main .sidebar-header,#app-main .chat-topbar,
+#app-main .history-section,#app-main .user-profile-box{color:#ffedc7!important}
+#app-main .brand-mark,#app-main .ai-status-icon{
+  background:linear-gradient(135deg,#b77b22,#ffe6a0 55%,#a85c13)!important;
+  color:#641018!important;box-shadow:0 0 18px rgba(242,201,109,.28)!important;
+}
+#app-main .brand-copy strong,#app-main .chat-topbar-title strong,
+#app-main .welcome-text{color:#ffe7a6!important}
+#app-main .brand-copy span,#app-main .chat-topbar-title span,
+#app-main .welcome-subtext,#app-main .history-title{color:#d8b98a!important}
+#app-main .new-chat-btn{
+  color:#fff0ce!important;background:linear-gradient(110deg,#a91420,#6e0b15)!important;
+  border:1px solid rgba(255,214,133,.35)!important;box-shadow:0 5px 18px rgba(0,0,0,.2)!important;
+}
+#app-main .history-search-wrap,#app-main #history-search{
+  color:#ffedcf!important;background:rgba(20,2,7,.35)!important;
+  border-color:rgba(242,201,109,.2)!important;
+}
+#app-main #history-search::placeholder{color:#c7a88b!important}
+#app-main .history-item,#app-main .history-link-item{
+  color:#f4dfc0!important;border-color:rgba(242,201,109,.09)!important;
+}
+#app-main .history-item:hover,#app-main .history-link-item:hover,
+#app-main .history-item.active{
+  background:rgba(171,30,39,.28)!important;color:#ffe8ad!important;
+}
+#app-main .user-profile-box{background:linear-gradient(0deg,rgba(30,3,8,.98),rgba(50,6,13,.94))!important}
+#app-main .user-avatar{border-color:rgba(242,201,109,.5)!important}
+#app-main .logout-btn{
+  color:#ffe5c2!important;background:rgba(112,12,23,.5)!important;
+  border:1px solid rgba(242,201,109,.28)!important;
+}
+#app-main #sidebarToggle,#app-main .topbar-icon{
+  color:#ffe6b0!important;background:rgba(105,12,23,.38)!important;
+  border:1px solid rgba(242,201,109,.24)!important;
+}
+#app-main .mode-switch{
+  background:rgba(20,2,7,.35)!important;border:1px solid rgba(242,201,109,.18)!important;
+}
+#app-main .mode-switch-btn,#app-main .math-launch,#app-main .code-launch{
+  color:#fbe9ca!important;background:rgba(111,13,24,.42)!important;
+  border:1px solid rgba(242,201,109,.22)!important;
+}
+#app-main .mode-switch-btn.active,#app-main .math-launch:hover,#app-main .code-launch:hover{
+  color:#fff1c9!important;background:linear-gradient(110deg,#a91520,#68101a)!important;
+  border-color:rgba(255,220,145,.48)!important;
+}
+#app-main .model-pill{
+  color:#ffe7b5!important;background:rgba(28,4,9,.5)!important;
+  border:1px solid rgba(242,201,109,.2)!important;
+}
+#app-main .model-pill span{color:#e8cda0!important}
+#app-main .welcome-orb{
+  background:linear-gradient(135deg,#a86b18,#ffe49a 48%,#a80f1c)!important;
+  color:#681018!important;box-shadow:0 0 35px rgba(242,177,67,.35)!important;
+}
+#app-main .quick-prompts button{
+  color:#ffe8bd!important;background:rgba(111,12,22,.34)!important;
+  border:1px solid rgba(242,201,109,.25)!important;
+}
+#app-main .quick-prompts button:hover{background:rgba(155,20,31,.58)!important}
+#app-main .download-app-home{
+  color:#4b0b12!important;background:linear-gradient(110deg,#ffe7a1,#d99b36)!important;
+  border:1px solid rgba(255,231,166,.65)!important;box-shadow:0 0 22px rgba(242,177,67,.2)!important;
+}
+#app-main #chatInputBox{
+  background:rgba(42,5,12,.86)!important;border:1px solid rgba(242,201,109,.48)!important;
+  box-shadow:0 0 0 1px rgba(130,15,27,.24),0 8px 28px rgba(0,0,0,.22)!important;
+}
+#app-main #chatInputBox #userInput{
+  color:#fff0d4!important;background:transparent!important;
+}
+#app-main #chatInputBox #userInput::placeholder{color:#cdb18e!important}
+#app-main #chatInputBox button,#app-main .send-icon{
+  color:#5b0b13!important;background:linear-gradient(135deg,#ffe7a1,#d89b35)!important;
+  border-color:rgba(255,226,160,.6)!important;
+}
+#app-main .attach-btn,#app-main .attach-menu-btn{
+  color:#ffe8bd!important;background:rgba(111,12,22,.75)!important;
+  border-color:rgba(242,201,109,.28)!important;
+}
+#app-main #attachMenu{
+  color:#ffedcf!important;background:#3b080f!important;
+  border:1px solid rgba(242,201,109,.32)!important;box-shadow:0 16px 40px rgba(0,0,0,.4)!important;
+}
+#app-main #chat-messages{color:#fff0d4!important}
+#app-main #chat-messages .user-text-target{color:inherit!important}
+#app-main .thinking-dots{color:#f2c96d!important}
+/* Social / Connect panels */
+#app-main #socialModePanel,#app-main .social-layout,#app-main .social-rail,
+#app-main .social-list-view,#app-main .social-chat-view{
+  color:#ffedcf!important;background:#30070e!important;border-color:rgba(242,201,109,.2)!important;
+}
+#app-main .social-heading,#app-main .social-chat-head{
+  color:#ffe7a6!important;background:#4a0912!important;border-color:rgba(242,201,109,.24)!important;
+}
+#app-main .social-user-row,#app-main .social-conversation,#app-main .social-empty{
+  color:#f8e5c8!important;background:rgba(95,10,21,.35)!important;border-color:rgba(242,201,109,.14)!important;
+}
+#app-main .social-tab.active,#app-main .social-action{
+  color:#ffe8b0!important;background:#86121e!important;border-color:rgba(242,201,109,.3)!important;
+}
+/* Feature windows use the Tet red/gold frame; keep code editor and calculator work surfaces dark. */
+#app-main .math-window,#app-main .code-window{
+  color:#ffedcf!important;background:linear-gradient(145deg,#5a0b14,#30060d)!important;
+  border:1px solid rgba(242,201,109,.34)!important;
+  box-shadow:0 24px 70px rgba(0,0,0,.5),0 0 26px rgba(130,10,25,.15)!important;
+}
+#app-main .math-head,#app-main .code-head{
+  color:#ffe8b0!important;background:linear-gradient(100deg,#710d18,#3d0710)!important;
+  border-bottom:1px solid rgba(242,201,109,.25)!important;
+}
+#app-main .math-close,#app-main .code-close{
+  color:#ffe8b0!important;background:#8b1420!important;border:1px solid rgba(255,220,145,.4)!important;
+}
+#app-main .math-tab{
+  color:#ffe8c4!important;background:#4b0912!important;border-color:rgba(242,201,109,.22)!important;
+}
+#app-main .math-tab.active{
+  color:#fff0c9!important;background:linear-gradient(110deg,#a91520,#6b0b15)!important;
+}
+#app-main .calc-shell{
+  background:#071a2a!important;border:1px solid rgba(91,174,220,.24)!important;
+}
+#app-main .calc-display,#app-main .calc-latex-preview,#app-main .calc-result{
+  color:#fff0d5!important;background:#20070e!important;border-color:rgba(242,201,109,.18)!important;
+}
+#app-main .calc-key{
+  color:#ffe9c4!important;background:linear-gradient(145deg,#720d19,#4a0811)!important;
+  border:1px solid rgba(242,201,109,.18)!important;
+}
+#app-main .calc-key.equal{
+  color:#4b0b12!important;background:linear-gradient(110deg,#ffe8a4,#d99a31)!important;
+}
+#app-main .board-toolbar,#app-main .board-side,#app-main .board-note{
+  color:#ffedcf!important;background:#3c0810!important;border-color:rgba(242,201,109,.22)!important;
+}
+#app-main .board-tool,#app-main .board-action{
+  color:#ffe8c2!important;background:#650d18!important;border-color:rgba(242,201,109,.2)!important;
+}
+#app-main .board-tool.active{background:#a91621!important;color:#fff1c9!important}
+#app-main .code-toolbar,#app-main .code-foot{
+  color:#e9d6ba!important;background:#3c0810!important;border-color:rgba(242,201,109,.2)!important;
+}
+/* Code editor remains dark like the supplied reference image. */
+#app-main .code-editor-wrap,#app-main .CodeMirror,#app-main .CodeMirror-gutters{
+  background:#17191d!important;color:#e8e3d8!important;
+}
+#app-main .CodeMirror-gutters{border-right:1px solid #34383e!important}
+#app-main .code-send{
+  color:#4c0a12!important;background:linear-gradient(110deg,#ffe8a4,#d99a31)!important;
+}
+@media(max-width:700px){
+  #app-main .chat-topbar{background:#35070d!important}
+  #app-main .topbar-actions{background:transparent!important}
 }
 </style>
 

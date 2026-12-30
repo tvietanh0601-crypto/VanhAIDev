@@ -1165,44 +1165,75 @@
         // =======================================================
 
         window.onload = async function() {
-            setTimeout(async () => {
-                const authScreen = document.getElementById('auth-screen');
-                const appMain = document.getElementById('app-main');
-                const callbackPending = sessionStorage.getItem('vanh_oauth_pending') === '1' &&
-                    (new URLSearchParams(window.location.search).has('code') || window.location.hash.includes('access_token'));
-                try {
-                    if (callbackPending) {
-                        // Allow only the OAuth redirect we initiated in this tab; normal visits always sign out.
-                        const session = await getSupabaseSession();
-                        if (session?.user) {
-                            sessionStorage.removeItem('vanh_oauth_pending');
-                            const email = session.user.email || 'User';
-                            localStorage.setItem('vanh_ai_current_user', email);
-                            if (session.user.app_metadata?.provider === 'google' || session.user.user_metadata?.iss?.includes('google')) {
-                                localStorage.setItem('vanh_ai_last_google_email', email);
-                            }
-                            await openApp(email);
-                            return;
-                        }
-                    }
-                    // Remember the deep link before clearing any existing login session.
-                    const currentSlug = getConversationSlugFromUrl();
-                    if (currentSlug) sessionStorage.setItem('vanh_pending_conversation_slug', currentSlug);
-                    // A normal page entry must require a fresh authentication.
-                    await supabaseClient.auth.signOut({ scope: 'local' });
-                    localStorage.removeItem('vanh_ai_current_user');
-                    appMain.style.display = 'none';
-                    authScreen.style.display = 'flex';
-                    updateLastGoogleButton();
-                } catch (err) {
-                    console.error('Khởi tạo đăng nhập thất bại:', err);
-                    authScreen.style.display = 'flex';
-                    appMain.style.display = 'none';
-                    updateLastGoogleButton();
-                }
-            }, 250);
-        };
+            const authScreen = document.getElementById('auth-screen');
+            const appMain = document.getElementById('app-main');
 
+            // Supabase may finish exchanging the OAuth code and clean the URL
+            // before this handler runs. The per-tab marker is therefore the
+            // reliable signal that this load is an OAuth return.
+            const oauthPending = sessionStorage.getItem('vanh_oauth_pending') === '1';
+
+            try {
+                if (oauthPending) {
+                    let session = null;
+
+                    // Wait briefly for the Supabase URL callback exchange to finish.
+                    // Do not require ?code= or #access_token: the SDK can remove them.
+                    for (let attempt = 0; attempt < 12; attempt++) {
+                        session = await getSupabaseSession();
+                        if (session?.user) break;
+                        await new Promise(resolve => setTimeout(resolve, 250));
+                    }
+
+                    if (session?.user) {
+                        sessionStorage.removeItem('vanh_oauth_pending');
+                        const email = session.user.email || 'User';
+                        localStorage.setItem('vanh_ai_current_user', email);
+
+                        const provider = session.user.app_metadata?.provider ||
+                            session.user.identities?.[0]?.provider;
+                        if (provider === 'google') {
+                            localStorage.setItem('vanh_ai_last_google_email', email);
+                        }
+
+                        await openApp(email);
+                        return;
+                    }
+
+                    // OAuth return did not produce a valid Supabase session.
+                    sessionStorage.removeItem('vanh_oauth_pending');
+                    console.warn('OAuth callback completed without a valid session.');
+                }
+
+                // A non-OAuth page visit requires a fresh login, as requested.
+                // Only clear the local Supabase session on ordinary visits,
+                // never while an OAuth callback is being exchanged.
+                const currentSlug = getConversationSlugFromUrl();
+                if (currentSlug) {
+                    sessionStorage.setItem('vanh_pending_conversation_slug', currentSlug);
+                }
+
+                await supabaseClient.auth.signOut({ scope: 'local' });
+                localStorage.removeItem('vanh_ai_current_user');
+                appMain.style.display = 'none';
+                authScreen.style.display = 'flex';
+                updateLastGoogleButton();
+            } catch (err) {
+                console.error('Khởi tạo đăng nhập thất bại:', err);
+                // Keep a successful OAuth session if the app initialization,
+                // rather than authentication, is what failed.
+                const session = await getSupabaseSession().catch(() => null);
+                if (oauthPending && session?.user) {
+                    sessionStorage.removeItem('vanh_oauth_pending');
+                    await openApp(session.user.email || 'User');
+                    return;
+                }
+                sessionStorage.removeItem('vanh_oauth_pending');
+                authScreen.style.display = 'flex';
+                appMain.style.display = 'none';
+                updateLastGoogleButton();
+            }
+        };
         function updateLastGoogleButton() {
             const email = localStorage.getItem('vanh_ai_last_google_email');
             const button = document.getElementById('last-google-login');
@@ -1219,6 +1250,8 @@
         window.signInProvider = async function(provider) {
             const allowed = ['google','apple','facebook'];
             if (!allowed.includes(provider)) return;
+            const loginButtons = document.querySelectorAll('.provider-login, #last-google-login');
+            loginButtons.forEach(button => { button.disabled = true; });
             try {
                 sessionStorage.setItem('vanh_oauth_pending', '1');
                 const options = { redirectTo: window.location.origin + window.location.pathname };
@@ -1229,6 +1262,8 @@
                 const { error } = await supabaseClient.auth.signInWithOAuth({ provider, options });
                 if (error) throw error;
             } catch (err) {
+                sessionStorage.removeItem('vanh_oauth_pending');
+                loginButtons.forEach(button => { button.disabled = false; });
                 console.error('OAuth sign-in error:', err);
                 alert('Không thể đăng nhập bằng ' + provider + '. Hãy kiểm tra provider đã được bật trong Supabase và cấu hình OAuth callback. Chi tiết: ' + (err.message || 'Lỗi không xác định'));
             }

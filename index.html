@@ -40,6 +40,13 @@
     
     <!-- Thư viện Marked.js để dịch Markdown -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+      // Giữ xuống dòng đơn trong Markdown ở cả câu trả lời mới và lịch sử chat.
+      // Nếu không bật breaks, marked sẽ gộp các dòng đơn thành cùng một đoạn.
+      if (window.marked) {
+        window.marked.setOptions({ breaks: true, gfm: true });
+      }
+    </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="https://accounts.google.com/gsi/client" async></script>
 

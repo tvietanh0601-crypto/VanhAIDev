@@ -63,7 +63,10 @@
       .download-app-home:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(48,151,255,.42); }
       .download-app-home:focus-visible { outline: 2px solid #8bdcff; outline-offset: 4px; }
       .download-app-home .download-app-icon { font-size: 18px; line-height: 1; }
-    </style>
+    
+        .vanh-help-link{display:flex;align-items:center;gap:6px;width:max-content;max-width:100%;margin:12px 0 2px auto;padding:6px 10px;border:1px solid rgba(225,177,91,.28);border-radius:9px;color:#d9b875!important;background:rgba(120,35,35,.12);font-size:11px;text-decoration:none!important;opacity:.88;transition:background .2s,border-color .2s}
+        .vanh-help-link:hover{background:rgba(160,48,48,.2);border-color:rgba(225,177,91,.6);opacity:1}
+</style>
 
 <style id="vanh-tet-auth-styles">
 #auth-screen{position:fixed!important;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;overflow:auto;padding:28px 22px;background:radial-gradient(ellipse at 25% 35%,#e21a1c 0%,#b90813 42%,#520710 100%);color:#fff4d1;font-family:Inter,system-ui,sans-serif}
@@ -1468,6 +1471,17 @@
             loadHistory();
         };
 
+        function appendVanhHelpLink(container) {
+            if (!container || container.querySelector(':scope > .vanh-help-link')) return;
+            const link = document.createElement('a');
+            link.className = 'vanh-help-link';
+            link.href = new URL('/VanhAIDev/hotro.html', window.location.origin).href;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = 'ⓘ Hướng dẫn khắc phục sự cố · Trung tâm hỗ trợ';
+            container.appendChild(link);
+        }
+
         window.loadSession = function(index, options={}) {
             activeSessionId = index;
             const session = currentChatSessions[index];
@@ -1502,6 +1516,7 @@
                 const msgEl = document.createElement('div');
                 msgEl.className = `msg ${msg.sender}`;
                 msgEl.innerHTML = contentHtml + savedUserMeta;
+                if (msg.sender === 'ai' && msg.text) appendVanhHelpLink(msgEl);
                 chatMsgs.appendChild(msgEl);
 
                 // Tìm đúng tin nhắn người dùng tương ứng trong mảng gốc (session.messages)
@@ -1917,6 +1932,7 @@
                     typewriteText(content, aiReply, 13, () => {
                         // Render Markdown only after the visual typing pass has completed.
                         content.innerHTML = marked.parse(aiReply);
+                        appendVanhHelpLink(content);
                         // Defer loading images in generated replies until they approach the viewport.
                         content.querySelectorAll('img').forEach(img => {
                             img.loading = 'lazy';

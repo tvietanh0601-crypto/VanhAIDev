@@ -301,6 +301,21 @@
 }
 </style>
 
+
+<style id="vanh-info-modal-style">
+#vanhInfoModal{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(12,10,12,.72);backdrop-filter:blur(7px)}
+#vanhInfoModal.open{display:flex}
+#vanhInfoModal .vanh-info-card{position:relative;width:min(560px,100%);max-height:min(82vh,760px);overflow:auto;background:linear-gradient(145deg,#fffaf0,#f7ead8);color:#39251e;border:1px solid rgba(154,91,42,.3);border-radius:20px;padding:26px;box-shadow:0 24px 80px rgba(0,0,0,.38)}
+#vanhInfoModal .vanh-info-close{position:absolute;top:13px;right:14px;width:36px;height:36px;border:1px solid rgba(90,50,30,.18);border-radius:11px;background:#f2dfca;color:#4a2b20;font-size:22px;cursor:pointer}
+#vanhInfoModal h2{font-size:22px;margin:0 44px 18px 0;color:#762d25}
+#vanhInfoModal h3{font-size:16px;margin:20px 0 9px;color:#8b3a2b}
+#vanhInfoModal ul{padding-left:21px;margin:0;line-height:1.65}
+#vanhInfoModal li{margin:5px 0}
+#vanhInfoModal a{color:#8b3027;font-weight:700;text-decoration:underline}
+#vanhInfoModal .vanh-info-note{margin-top:20px;padding-top:14px;border-top:1px solid rgba(90,50,30,.16);font-size:12px;color:#795e50}
+@media(max-width:520px){#vanhInfoModal{padding:12px}#vanhInfoModal .vanh-info-card{padding:22px 18px;border-radius:16px}}
+</style>
+
 </head>
 <body>
 
@@ -416,7 +431,7 @@
                     <button class="code-launch" type="button" onclick="openCodePlace()">&lt;/&gt; Code Place</button>
                     <div class="model-pill" title="Tự động: Qwen Cloud cho văn bản, Gemini Flash phân tích ảnh"><i></i><span style="color:#aeb7ca">Auto · Qwen Cloud</span></div>
                     <button class="topbar-icon" title="Giao diện">◐</button>
-                    <button class="topbar-icon" title="Thông tin">ⓘ</button>
+                    <button class="topbar-icon" type="button" title="Thông tin Vanh AI Dev" aria-label="Thông tin Vanh AI Dev" aria-haspopup="dialog" aria-controls="vanhInfoModal" onclick="openVanhInfo()">ⓘ</button>
                 </div>
             </div>
             <div class="chat-body">
@@ -591,6 +606,38 @@
   }, { once: true });
 })();
 </script>
+
+<div id="vanhInfoModal" aria-hidden="true" onclick="if(event.target===this)closeVanhInfo()">
+  <section class="vanh-info-card" role="dialog" aria-modal="true" aria-labelledby="vanhInfoTitle">
+    <button class="vanh-info-close" type="button" onclick="closeVanhInfo()" aria-label="Đóng">×</button>
+    <h2 id="vanhInfoTitle">Thông tin Vanh AI Dev</h2>
+    <h3>1. Vanh AI Dev</h3>
+    <ul>
+      <li>Phát hành chính thức vào ngày <strong>21/12/2026</strong>.</li>
+      <li>Vanh AI Dev là một AI có thể mắc sai lầm.</li>
+      <li>Vanh AI Dev <strong>KHÔNG</strong> hỗ trợ sử dụng cho mục đích cờ bạc, tài xỉu, bầu cua.</li>
+      <li>Vanh AI Dev <strong>KHÔNG</strong> giới hạn tin nhắn mỗi ngày / tiêu hao token.</li>
+    </ul>
+    <h3>2. Bên làm dev</h3>
+    <ul>
+      <li>Vibe coder: <strong>Trần Việt Anh</strong>.</li>
+      <li>Không có thương hiệu cụ thể.</li>
+      <li>Mọi trách nhiệm đều thuộc bên làm Dev.</li>
+      <li>Kỹ thuật / Hỗ trợ / Khiếu nại / Đóng góp: <a href="tel:0886272568">0886272568</a> (không nhận hỗ trợ spam).</li>
+    </ul>
+    <div class="vanh-info-note">Thông tin giới thiệu và liên hệ của Vanh AI Dev.</div>
+  </section>
+</div>
+<script>
+(function(){
+  const modal=document.getElementById('vanhInfoModal');
+  let previousFocus=null;
+  window.openVanhInfo=function(){if(!modal)return;previousFocus=document.activeElement;modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';modal.querySelector('.vanh-info-close')?.focus();};
+  window.closeVanhInfo=function(){if(!modal)return;modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';previousFocus?.focus?.();};
+  document.addEventListener('keydown',function(event){if(event.key==='Escape'&&modal?.classList.contains('open'))window.closeVanhInfo();});
+})();
+</script>
+
 </body>
 </html></textarea></div>
         <footer class="code-foot">

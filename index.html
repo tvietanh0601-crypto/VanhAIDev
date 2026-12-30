@@ -1401,13 +1401,8 @@
             document.getElementById('welcome-msg').style.display = 'none';
             chatMsgs.style.display = 'flex';
 
-            // Giữ nguyên thứ tự lưu trữ trong session.messages (cũ -> mới)
-            // Render giao diện từ mới nhất ở trên xuống cũ nhất ở dưới
-            const totalMsgs = session.messages.length;
-            const reversedMessages = session.messages.slice().reverse();
-
-            reversedMessages.forEach((msg, revIndex) => {
-                const origIndex = totalMsgs - 1 - revIndex;
+            // Hiển thị đúng thứ tự lưu trữ: tin nhắn cũ ở trên, mới ở dưới.
+            session.messages.forEach((msg, origIndex) => {
                 let contentHtml = '';
                 if (msg.image) {
                     contentHtml += `<img src="${msg.image}" class="msg-image">`;
@@ -1444,8 +1439,8 @@
                 }
             });
 
-            // Mặc định cuộn lên đầu để hiển thị tin nhắn mới nhất
-            chatMsgs.scrollTop = 0;
+            // Mở cuộc trò chuyện tại tin nhắn mới nhất ở cuối danh sách.
+            chatMsgs.scrollTop = chatMsgs.scrollHeight;
             loadHistory(document.getElementById('history-search')?.value || '');
 
             if (window.renderMathInElement) {
@@ -1777,13 +1772,13 @@
             userInnerHtml += userAccountMeta;
             userBubble.innerHTML = userInnerHtml;
 
-            // Chèn tin nhắn mới của người dùng lên đầu khung chat
-            chatMsgs.prepend(userBubble);
+            // Tin nhắn mới luôn được thêm xuống cuối cuộc trò chuyện.
+            chatMsgs.appendChild(userBubble);
             inputField.value = '';
             window.autoResizeChatInput(inputField);
             clearAttachedImage();
             clearAttachedFile();
-            chatMsgs.scrollTop = 0;
+            chatMsgs.scrollTop = chatMsgs.scrollHeight;
 
             const userTextNode = userBubble.querySelector('.user-text-target');
             if (userTextNode && text) {
@@ -1803,11 +1798,12 @@
             loadingBubble.id = loadingId;
             loadingBubble.innerHTML = `<div class="typewriter-content"><span style="color:#9c94ff">${loadingStatusText}</span><span class="thinking-dots"><i></i><i></i><i></i></span><span class="typewriter-cursor"></span></div>`;
 
-            // Chèn câu trả lời AI ngay dưới tin nhắn vừa gửi và phía trên các tin nhắn cũ
+            // Phản hồi AI nằm ngay sau câu hỏi mới nhất.
             userBubble.after(loadingBubble);
-            chatMsgs.scrollTop = 0;
+            chatMsgs.scrollTop = chatMsgs.scrollHeight;
 
             let aiReply = "";
+            let aiRequestFailed = false;
             try {
                 if (attachedImg) {
                     const status = document.querySelector(`#${loadingId} .typewriter-content`);
@@ -1827,6 +1823,7 @@
                     }
                 }
             } catch (err) {
+                aiRequestFailed = true;
                 aiReply = "Lỗi AI: " + (err?.message || String(err));
             }
 
@@ -1857,12 +1854,13 @@
                                 ]
                             });
                         }
-                        chatMsgs.scrollTop = 0;
+                        chatMsgs.scrollTop = chatMsgs.scrollHeight;
                     });
                 }
             }
 
-            saveAssistantReplyToSession(requestSessionId, aiReply);
+            // Không lưu thông báo lỗi kết nối như thể đó là câu trả lời AI.
+            if (!aiRequestFailed) saveAssistantReplyToSession(requestSessionId, aiReply);
 
             if (window.renderMathInElement) {
                 renderMathInElement(chatMsgs, {
@@ -1956,7 +1954,7 @@
                 i = Math.min(i + chunk, safeText.length);
                 target.textContent = safeText.slice(0, i);
                 const parent = element.closest('#chat-messages');
-                if (parent) parent.scrollTop = 0;
+                if (parent) parent.scrollTop = parent.scrollHeight;
                 window.setTimeout(tick, speed);
             }
             tick();
